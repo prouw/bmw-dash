@@ -161,10 +161,10 @@ def simulatie_loop():
             moto_data["trip_km"] += afstand; moto_data["odo_km"] += afstand
         t += dt; time.sleep(dt)
 
-@app.route("/manifest.json"))
+@app.route("/manifest.json")
 def manifest(): return send_file(os.path.join(BASE_DIR, "manifest.json"))
 
-@app.route("/icon.svg"))
+@app.route("/icon.svg")
 def icon(): return send_file(os.path.join(BASE_DIR, "icon.svg"))
 
 @app.route("/")
