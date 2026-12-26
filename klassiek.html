@@ -291,7 +291,7 @@ function sT(p){
 }
 function tF(k){sT({[k]:!cur[k]})}
 
-new EventSource('/stream').onmessage=e=>{
+function vStream(){const es=new EventSource('/stream');es.onopen=()=>{$('mod').style.background='';};es.onerror=()=>{$('mod').textContent='[OFFLINE]';$('mod').style.background='#ff1744';es.close();setTimeout(vStream,2000);};es.onmessage=e=>{
   const d=JSON.parse(e.data);cur=d;
   $('tijd').textContent=d.tijd;
   $('tmp').textContent=(+d.buiten_temp).toFixed(1);
@@ -317,7 +317,8 @@ new EventSource('/stream').onmessage=e=>{
   $('iD').classList.toggle('on',!!d.dimlicht);
   $('iL').classList.toggle('on',!!d.grootlicht);
   $('iR').classList.toggle('on',!!d.remlicht);
-};
+};}
+vStream();
 </script>
 </body>
 <script>/* SWIPE_V2 */ let sx=0; document.addEventListener('touchstart',e=>sx=e.changedTouches[0].screenX,{passive:true}); document.addEventListener('touchend',e=>{if(Math.abs(e.changedTouches[0].screenX-sx)>70)location.href='/?v='+Date.now()},{passive:true});</script></html>

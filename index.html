@@ -209,7 +209,7 @@ function tF(k){sT({[k]:!cur[k]})}
 const fuelSegs = document.querySelectorAll('#fuelArcContainer .seg-arc');
 const gearSegs = document.querySelectorAll('#gearArcContainer .seg-arc');
 
-new EventSource('/stream').onmessage=e=>{
+function vStream(){const es=new EventSource('/stream');es.onopen=()=>{$('mod').style.background='';};es.onerror=()=>{$('mod').textContent='[OFFLINE]';$('mod').style.background='#ff1744';es.close();setTimeout(vStream,2000);};es.onmessage=e=>{
   const d=JSON.parse(e.data);cur=d;
   $('tijd').textContent=d.tijd;
   $('tmp').textContent=Math.round(d.buiten_temp)+'°C';
@@ -239,7 +239,8 @@ new EventSource('/stream').onmessage=e=>{
   $('iD').classList.toggle('on',!!d.dimlicht);
   $('iL').classList.toggle('on',!!d.grootlicht);
   $('iR').classList.toggle('on',!!d.remlicht);
-};
+};}
+vStream();
 
 let _px=0, _py=0;
 window.addEventListener("pointerdown", e => { _px = e.clientX; _py = e.clientY; });

@@ -13,7 +13,8 @@ except Exception:
     GPIO_BESCHIKBAAR = False
 
 app = Flask(__name__)
-OPSLAG_BESTAND = "/home/paul/bms-dash/tellerstand.json"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+OPSLAG_BESTAND = os.path.join(BASE_DIR, "tellerstand.json"))
 
 def laad_tellerstand():
     if os.path.exists(OPSLAG_BESTAND):
@@ -109,7 +110,7 @@ def gpio_loop():
             rpm_c, spd_c = pulsen["rpm"], pulsen["spd"]
             pulsen["rpm"], pulsen["spd"] = 0, 0
             moto_data["toeren"] = int((rpm_c / dt) * 600.0)
-            if spd_c > 0: moto_data["snelheid"] = round((spd_c / dt) * 15.0, 1)
+            moto_data["snelheid"] = round((spd_c / dt) * 15.0, 1) if spd_c > 0 else 0.0
             gear = GEAR_TABEL.get((1 if knoppen["g0"].is_pressed else 0, 1 if knoppen["g1"].is_pressed else 0, 1 if knoppen["g2"].is_pressed else 0), "-")
             moto_data["versnelling"], moto_data["neutraal"] = gear, (gear == "N")
             moto_data["olie_alarm"], moto_data["abs_alarm"], moto_data["remlicht"] = knoppen["olie"].is_pressed, knoppen["abs"].is_pressed, knoppen["rem"].is_pressed
@@ -160,18 +161,18 @@ def simulatie_loop():
             moto_data["trip_km"] += afstand; moto_data["odo_km"] += afstand
         t += dt; time.sleep(dt)
 
-@app.route("/manifest.json")
-def manifest(): return send_file("/home/paul/bms-dash/manifest.json")
+@app.route("/manifest.json"))
+def manifest(): return send_file(os.path.join(BASE_DIR, "manifest.json"))
 
-@app.route("/icon.svg")
-def icon(): return send_file("/home/paul/bms-dash/icon.svg")
+@app.route("/icon.svg"))
+def icon(): return send_file(os.path.join(BASE_DIR, "icon.svg"))
 
 @app.route("/")
 
-def index(): return send_file("/home/paul/bms-dash/index.html")
+def index(): return send_file(os.path.join(BASE_DIR, "index.html"))
 
 @app.route("/klassiek")
-def klassiek(): return send_file("/home/paul/bms-dash/klassiek.html")
+def klassiek(): return send_file(os.path.join(BASE_DIR, "klassiek.html"))
 
 @app.route("/gps_afstand", methods=["POST"])
 def gps_afstand():
@@ -217,7 +218,7 @@ def weer_update():
     return ("", 204)
 
 @app.route("/bmw_r1100rs.xml")
-def xml_file(): return send_file("/home/paul/bms-dash/bmw_r1100rs.xml", as_attachment=True)
+def xml_file(): return send_file(os.path.join(BASE_DIR, "bmw_r1100rs.xml"), as_attachment=True)
 
 @app.route("/stream")
 def stream():
@@ -278,6 +279,6 @@ def realdash_loop():
         time.sleep(0.1)
 
 if __name__ == "__main__":
-    for fn in [simulatie_loop, gpio_loop, knipper_loop, opslag_loop, weer_loop, realdash_loop]:
+    for fn in [simulatie_loop, gpio_loop, knipper_loop, opslag_loop, realdash_loop]:
         threading.Thread(target=fn, daemon=True).start()
     app.run(host="0.0.0.0", port=5000, threaded=True)
