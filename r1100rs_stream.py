@@ -14,7 +14,7 @@ except Exception:
 
 app = Flask(__name__)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-OPSLAG_BESTAND = os.path.join(BASE_DIR, "tellerstand.json"))
+OPSLAG_BESTAND = os.path.join(BASE_DIR, "tellerstand.json")
 
 def laad_tellerstand():
     if os.path.exists(OPSLAG_BESTAND):
