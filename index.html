@@ -74,30 +74,33 @@ html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 1
     <polygon id="iKL" class="turn-arrow" points="168,54 185,39 185,48 202,48 202,60 185,60 185,69"/>
     <polygon id="iKR" class="turn-arrow" points="632,54 615,39 615,48 598,48 598,60 615,60 615,69"/>
 
-    <!-- Linkervleugel: Brandstof & Tijd -->
+    <!-- Linkervleugel: OLIE, Brandstof & Tijd -->
     <g id="fuelWing">
-      <path d="M 140,114 L 242,114 A 174,174 0 0,0 242,262 L 140,262 A 272,272 0 0,1 140,114 Z" fill="url(#wingRedL)"/>
-      <path d="M 140,268 A 272,272 0 0,1 140,108" fill="none" stroke="#ff1e2d" stroke-width="2.4" filter="url(#glowRed)"/>
+      <path d="M 140,112 L 244,112 A 174,174 0 0,0 244,264 L 140,264 A 272,272 0 0,1 140,112 Z" fill="url(#wingRedL)"/>
+      <path d="M 140,264 A 272,272 0 0,1 140,112" fill="none" stroke="#ff1e2d" stroke-width="2.4" filter="url(#glowRed)"/>
+      <text x="194" y="72" fill="#9ca3af" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.5">OLIE</text>
+      <text id="oli" x="194" y="90" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">85°C</text>
+      <line x1="142" y1="98" x2="246" y2="98" stroke="var(--cyan)" stroke-width="2"/>
       <g id="fuelArcContainer"></g>
-      <text x="180" y="124" fill="#d1d5db" font-size="13" font-weight="700">F</text>
-      <text x="180" y="261" fill="#d1d5db" font-size="13" font-weight="700">E</text>
+      <text x="180" y="126" fill="#d1d5db" font-size="13" font-weight="700">F</text>
+      <text x="180" y="259" fill="#d1d5db" font-size="13" font-weight="700">E</text>
       <g transform="translate(160, 180)" fill="#e5e7eb"><rect x="2" y="2" width="11" height="16" rx="1.5"/><rect x="4.5" y="4.5" width="6" height="4.5" fill="#000"/><path d="M 13,5 L 16.5,7.5 L 16.5,14.5 Q 16.5,16.5 15,16.5 Q 13.5,16.5 13.5,14.5 L 13.5,10" fill="none" stroke="#e5e7eb" stroke-width="1.5"/><polygon points="19,8 23,10.5 19,13" fill="#e5e7eb"/></g>
-      <line x1="140" y1="268" x2="244" y2="268" stroke="var(--cyan)" stroke-width="2"/>
-      <text id="tijd" x="192" y="293" fill="#9ca3af" font-size="18" font-weight="600" text-anchor="middle">--:--</text>
+      <line x1="142" y1="278" x2="246" y2="278" stroke="var(--cyan)" stroke-width="2"/>
+      <text id="tijd" x="194" y="302" fill="#9ca3af" font-size="18" font-weight="600" text-anchor="middle">--:--</text>
     </g>
 
     <!-- Rechtervleugel: ACCU, Versnellingsboog & Buitentemperatuur -->
     <g id="gearWing">
-      <path d="M 660,114 L 558,114 A 174,174 0 0,1 558,262 L 660,262 A 272,272 0 0,0 660,114 Z" fill="url(#wingRedR)"/>
-      <path d="M 660,108 A 272,272 0 0,1 660,268" fill="none" stroke="#ff1e2d" stroke-width="2.4" filter="url(#glowRed)"/>
-      <text x="608" y="83" fill="#9ca3af" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.5">ACCU</text>
-      <text id="acc" x="608" y="101" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">13.8V</text>
-      <line x1="556" y1="108" x2="660" y2="108" stroke="var(--cyan)" stroke-width="2"/>
+      <path d="M 660,112 L 556,112 A 174,174 0 0,1 556,264 L 660,264 A 272,272 0 0,0 660,112 Z" fill="url(#wingRedR)"/>
+      <path d="M 660,112 A 272,272 0 0,1 660,264" fill="none" stroke="#ff1e2d" stroke-width="2.4" filter="url(#glowRed)"/>
+      <text x="606" y="72" fill="#9ca3af" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.5">ACCU</text>
+      <text id="acc" x="606" y="90" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">13.8V</text>
+      <line x1="554" y1="98" x2="658" y2="98" stroke="var(--cyan)" stroke-width="2"/>
       <text id="gear" x="622" y="191" fill="#ffffff" font-size="25" font-weight="800" text-anchor="middle">N</text>
-      <text id="gear" x="622" y="206" fill="#9ca3af" font-size="10" font-weight="700" text-anchor="middle">GEAR</text>
+      <text x="622" y="206" fill="#9ca3af" font-size="10" font-weight="700" text-anchor="middle">GEAR</text>
       <g id="gearArcContainer"></g>
-      <line x1="556" y1="268" x2="660" y2="268" stroke="var(--cyan)" stroke-width="2"/>
-      <text id="tmp" x="608" y="293" fill="#9ca3af" font-size="18" font-weight="600" text-anchor="middle">14°C</text>
+      <line x1="554" y1="278" x2="658" y2="278" stroke="var(--cyan)" stroke-width="2"/>
+      <text id="tmp" x="606" y="302" fill="#9ca3af" font-size="18" font-weight="600" text-anchor="middle">14°C</text>
     </g>
 
     <!-- Centrale Klok -->
@@ -224,7 +227,7 @@ function vStream() {
     const rpm = Math.max(0, Math.min(9000, d.toeren)), spd = Math.max(0, Math.min(220, d.snelheid));
     $('spd').textContent = Math.round(spd); $('needleRpm').setAttribute('transform', `rotate(${-135 + (rpm/9000)*270})`);
     $('trp').textContent = (+d.trip_km).toFixed(1); $('odo').textContent = Math.round(d.odo_km);
-    $('acc').textContent = (+d.accu).toFixed(1) + 'V'; $('gear').textContent = d.versnelling;
+    $('oli').textContent = Math.round(d.olie_temp) + '°C'; $('acc').textContent = (+d.accu).toFixed(1) + 'V'; $('gear').textContent = d.versnelling;
     $('gear').setAttribute('fill', d.versnelling === 'N' ? '#22c55e' : '#ffffff');
     const actF = Math.round((d.benzine_pct / 100) * 10);
     fuelSegs.forEach((s, i) => s.classList.toggle('on', i < actF));
