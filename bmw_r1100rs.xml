@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RealDashCAN version="2">
+  <frames>
+    <frame id="3200">
+      <value targetId="37" offset="0" length="2"></value>
+      <value targetId="64" offset="2" length="2" conversion="V/10"></value>
+      <value targetId="152" offset="4" length="1"></value>
+      <value targetId="12" offset="5" length="1" conversion="V/10"></value>
+      <value targetId="170" offset="6" length="1"></value>
+      <value targetId="140" offset="7" length="1" conversion="V&amp;15"></value>
+      <value targetId="160" offset="7" length="1" startbit="4" bitcount="1"></value>
+      <value targetId="161" offset="7" length="1" startbit="5" bitcount="1"></value>
+      <value targetId="157" offset="7" length="1" startbit="6" bitcount="1"></value>
+      <value targetId="163" offset="7" length="1" startbit="7" bitcount="1"></value>
+    </frame>
+  </frames>
+</RealDashCAN>
