@@ -76,20 +76,20 @@ html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 1
 
     <!-- Linkervleugel: Brandstof & Tijd -->
     <g id="fuelWing">
-      <path d="M 102,108 L 228,108 Q 192,188 228,268 L 102,268 Q 84,188 102,108 Z" fill="url(#wingRedL)"/>
-      <path d="M 228,108 Q 192,188 228,268" fill="none" stroke="#ff1e2d" stroke-width="2" filter="url(#glowRed)"/>
+      <path d="M 140,108 L 246,108 A 174,174 0 0,0 246,268 L 140,268 A 272,272 0 0,1 140,108 Z" fill="url(#wingRedL)"/>
+      <path d="M 246,108 A 174,174 0 0,0 246,268" fill="none" stroke="#ff1e2d" stroke-width="2.2" filter="url(#glowRed)"/>
       <g id="fuelArcContainer"></g>
-      <text x="150" y="122" fill="#d1d5db" font-size="13" font-weight="700">F</text>
-      <text x="150" y="261" fill="#d1d5db" font-size="13" font-weight="700">E</text>
-      <g transform="translate(133, 180)" fill="#e5e7eb"><rect x="2" y="2" width="11" height="16" rx="1.5"/><rect x="4.5" y="4.5" width="6" height="4.5" fill="#000"/><path d="M 13,5 L 16.5,7.5 L 16.5,14.5 Q 16.5,16.5 15,16.5 Q 13.5,16.5 13.5,14.5 L 13.5,10" fill="none" stroke="#e5e7eb" stroke-width="1.5"/><polygon points="19,8 23,10.5 19,13" fill="#e5e7eb"/></g>
+      <text x="180" y="124" fill="#d1d5db" font-size="13" font-weight="700">F</text>
+      <text x="180" y="261" fill="#d1d5db" font-size="13" font-weight="700">E</text>
+      <g transform="translate(160, 180)" fill="#e5e7eb"><rect x="2" y="2" width="11" height="16" rx="1.5"/><rect x="4.5" y="4.5" width="6" height="4.5" fill="#000"/><path d="M 13,5 L 16.5,7.5 L 16.5,14.5 Q 16.5,16.5 15,16.5 Q 13.5,16.5 13.5,14.5 L 13.5,10" fill="none" stroke="#e5e7eb" stroke-width="1.5"/><polygon points="19,8 23,10.5 19,13" fill="#e5e7eb"/></g>
       <line x1="112" y1="274" x2="215" y2="274" stroke="var(--cyan)" stroke-width="1.8"/>
       <text id="tijd" x="164" y="297" fill="#9ca3af" font-size="18" font-weight="600" text-anchor="middle">--:--</text>
     </g>
 
     <!-- Rechtervleugel: ACCU, Versnellingsboog & Buitentemperatuur -->
     <g id="gearWing">
-      <path d="M 698,108 L 572,108 Q 608,188 572,268 L 698,268 Q 716,188 698,108 Z" fill="url(#wingRedR)"/>
-      <path d="M 572,108 Q 608,188 572,268" fill="none" stroke="#ff1e2d" stroke-width="2" filter="url(#glowRed)"/>
+      <path d="M 660,108 L 554,108 A 174,174 0 0,1 554,268 L 660,268 A 272,272 0 0,0 660,108 Z" fill="url(#wingRedR)"/>
+      <path d="M 554,108 A 174,174 0 0,1 554,268" fill="none" stroke="#ff1e2d" stroke-width="2.2" filter="url(#glowRed)"/>
       <text x="634" y="96" fill="#9ca3af" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="0.5">ACCU</text>
       <text id="acc" x="634" y="114" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">13.8V</text>
       <line x1="585" y1="120" x2="688" y2="120" stroke="var(--cyan)" stroke-width="1.8"/>
@@ -167,8 +167,8 @@ function tekenBoog(id, cx, cy, rIn, rOut, sDeg, eDeg, n, isFuel) {
   }
   c.innerHTML = h;
 }
-tekenBoog('fuelArcContainer', 275, 188, 134, 152, 148, 212, 10, true);
-tekenBoog('gearArcContainer', 525, 188, 134, 152, 26, -26, 5, false);
+tekenBoog('fuelArcContainer', 400, 188, 183, 202, 155, 205, 10, true);
+tekenBoog('gearArcContainer', 400, 188, 183, 202, 25, -25, 5, false);
 
 (function bouwToeren() {
   let h = '';
