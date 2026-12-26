@@ -76,28 +76,28 @@ html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 1
 
     <!-- Linkervleugel: Brandstof & Tijd -->
     <g id="fuelWing">
-      <path d="M 140,108 L 246,108 A 174,174 0 0,0 246,268 L 140,268 A 272,272 0 0,1 140,108 Z" fill="url(#wingRedL)"/>
+      <path d="M 140,114 L 242,114 A 174,174 0 0,0 242,262 L 140,262 A 272,272 0 0,1 140,114 Z" fill="url(#wingRedL)"/>
       <path d="M 140,268 A 272,272 0 0,1 140,108" fill="none" stroke="#ff1e2d" stroke-width="2.4" filter="url(#glowRed)"/>
       <g id="fuelArcContainer"></g>
       <text x="180" y="124" fill="#d1d5db" font-size="13" font-weight="700">F</text>
       <text x="180" y="261" fill="#d1d5db" font-size="13" font-weight="700">E</text>
       <g transform="translate(160, 180)" fill="#e5e7eb"><rect x="2" y="2" width="11" height="16" rx="1.5"/><rect x="4.5" y="4.5" width="6" height="4.5" fill="#000"/><path d="M 13,5 L 16.5,7.5 L 16.5,14.5 Q 16.5,16.5 15,16.5 Q 13.5,16.5 13.5,14.5 L 13.5,10" fill="none" stroke="#e5e7eb" stroke-width="1.5"/><polygon points="19,8 23,10.5 19,13" fill="#e5e7eb"/></g>
-      <line x1="112" y1="274" x2="215" y2="274" stroke="var(--cyan)" stroke-width="1.8"/>
-      <text id="tijd" x="164" y="297" fill="#9ca3af" font-size="18" font-weight="600" text-anchor="middle">--:--</text>
+      <line x1="140" y1="268" x2="244" y2="268" stroke="var(--cyan)" stroke-width="2"/>
+      <text id="tijd" x="192" y="293" fill="#9ca3af" font-size="18" font-weight="600" text-anchor="middle">--:--</text>
     </g>
 
     <!-- Rechtervleugel: ACCU, Versnellingsboog & Buitentemperatuur -->
     <g id="gearWing">
-      <path d="M 660,108 L 554,108 A 174,174 0 0,1 554,268 L 660,268 A 272,272 0 0,0 660,108 Z" fill="url(#wingRedR)"/>
+      <path d="M 660,114 L 558,114 A 174,174 0 0,1 558,262 L 660,262 A 272,272 0 0,0 660,114 Z" fill="url(#wingRedR)"/>
       <path d="M 660,108 A 272,272 0 0,1 660,268" fill="none" stroke="#ff1e2d" stroke-width="2.4" filter="url(#glowRed)"/>
-      <text x="634" y="96" fill="#9ca3af" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="0.5">ACCU</text>
-      <text id="acc" x="634" y="114" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">13.8V</text>
-      <line x1="585" y1="120" x2="688" y2="120" stroke="var(--cyan)" stroke-width="1.8"/>
+      <text x="608" y="83" fill="#9ca3af" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.5">ACCU</text>
+      <text id="acc" x="608" y="101" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">13.8V</text>
+      <line x1="556" y1="108" x2="660" y2="108" stroke="var(--cyan)" stroke-width="2"/>
       <text id="gear" x="622" y="191" fill="#ffffff" font-size="25" font-weight="800" text-anchor="middle">N</text>
-      <text x="622" y="206" fill="#9ca3af" font-size="10" font-weight="700" text-anchor="middle">GEAR</text>
+      <text id="gear" x="622" y="206" fill="#9ca3af" font-size="10" font-weight="700" text-anchor="middle">GEAR</text>
       <g id="gearArcContainer"></g>
-      <line x1="585" y1="274" x2="688" y2="274" stroke="var(--cyan)" stroke-width="1.8"/>
-      <text id="tmp" x="636" y="297" fill="#9ca3af" font-size="18" font-weight="600" text-anchor="middle">14°C</text>
+      <line x1="556" y1="268" x2="660" y2="268" stroke="var(--cyan)" stroke-width="2"/>
+      <text id="tmp" x="608" y="293" fill="#9ca3af" font-size="18" font-weight="600" text-anchor="middle">14°C</text>
     </g>
 
     <!-- Centrale Klok -->
