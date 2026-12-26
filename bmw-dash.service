@@ -4,8 +4,8 @@ After=network.target
 
 [Service]
 User=root
-WorkingDirectory=/home/paul/bms-dash
-ExecStart=/usr/bin/python3 /home/paul/bms-dash/r1100rs_stream.py
+WorkingDirectory=/home/paul/bmw-dash
+ExecStart=/usr/bin/python3 /home/paul/bmw-dash/r1100rs_stream.py
 Restart=always
 RestartSec=2
 
