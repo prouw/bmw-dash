@@ -1,0 +1,11 @@
+[Unit]
+Description=BMW R1100RS Web Dashboard
+After=network.target
+[Service]
+User=root
+WorkingDirectory=/root
+ExecStart=/usr/bin/python3 /root/r1100rs_stream.py
+Restart=always
+RestartSec=2
+[Install]
+WantedBy=multi-user.target
