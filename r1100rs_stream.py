@@ -140,7 +140,7 @@ def test_update():
 def wifi_toggle():
     actief = subprocess.getoutput("nmcli -t -f NAME con show --active")
     doel = "Rouw" if "PiHotspot" in actief else "PiHotspot"
-    subprocess.Popen(["nmcli", "con", "up", doel])
+    subprocess.Popen(["sudo","nmcli", "con", "up", doel])
     return (doel, 200)
 
 @app.route("/bmw_r1100rs.xml")
