@@ -38,20 +38,25 @@ html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 1
 @keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0.2} }
 </style>
 </head>
-<body>
+
+  <body>
 <div id="hudOverlay" class="hud-overlay">
   <div class="topbar">
-    <div class="topbar-left"><svg width="20" height="20" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#0b0e14" stroke="#cbd5e1" stroke-width="5"/><path d="M50 50 L50 20 A30 30 0 0 1 80 50 Z" fill="#0066b1"/><path d="M50 50 L50 80 A30 30 0 0 1 20 50 Z" fill="#0066b1"/><path d="M50 50 L80 50 A30 30 0 0 1 50 80 Z" fill="#ffffff"/><path d="M50 50 L20 50 A30 30 0 0 1 50 20 Z" fill="#ffffff"/></svg><span>BMW R1100RS</span><span id="mod" class="badge">[AUTO]</span></div>
+    <div class="topbar-left"><svg width="20" height="20" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#0b0e14" stroke="#cbd5e1" stroke-width="5"/><path d="M50 50 L50 20 A30 30 0 0 1 80 50 Z" fill="#0066b1"/><path d="M50 50 L50 80 A30 30 0 0 1 20 50 Z" fill="#0066b1"/><path d="M50 50 L80 50 A30 30 0 0 1 50 80 Z" fill="#ffffff"/><path d="M50 50 L20 50 A30 30 0 0 1 50 20 Z" fill="#ffffff"/></svg><span>BMW R1100RS</span><span id="mod" class="badge">[CONNECTING]</span></div>
     <div style="color:var(--cyan);font-size:.72rem">TIK OP SCHERM OM TE VERBERGEN</div>
     <div class="topbar-right">
-      <button class="btn" onclick="fetch('/wifi_toggle',{method:'POST'}).then(r=>r.text()).then(t=>alert('Wi-Fi: '+t))">📶 WI-FI</button>
+      <button class="btn" onclick="fetch('/wifi_toggle',{method:'POST'}).then(r=>r.text()).then(t=>alert('Wi-Fi: '+t)).catch(()=>alert('Pi offline'))">📶 WI-FI</button>
       <button id="bT" class="btn" onclick="tTest()">⚙ TEST</button>
       <button class="btn" onclick="document.body.classList.toggle('day')">☀</button>
       <button class="btn" onclick="tFull()">⛶</button>
     </div>
   </div>
   <div id="tP" class="testpanel">
-    <div>RPM <input type="range" min="0" max="9000" step="100" value="1100" oninput="sT({toeren:+this.value})"> KM/H <input type="range" min="0" max="220" value="0" oninput="sT({snelheid:+this.value})"> TANK <input type="range" min="0" max="100" step="5" value="75" oninput="sT({benzine_pct:+this.value})"></div>
+    <div>
+      RPM <input type="range" min="0" max="9000" step="100" value="1100" oninput="sT({toeren:+this.value})">
+      KM/H <input type="range" min="0" max="220" value="0" oninput="setSnelheidUI(+this.value, 'test km/h')">
+      TANK <input type="range" min="0" max="100" step="5" value="75" oninput="sT({benzine_pct:+this.value})">
+    </div>
     <div>
       <button class="t-btn" onclick="sT({modus:'auto'})">AUTO</button><button class="t-btn" onclick="sT({modus:'gpio'})">GPIO</button><button class="t-btn" onclick="sT({modus:'lab'})">LAB</button>
       <button class="t-btn" onclick="sT({versnelling:'N'})">N</button><button class="t-btn" onclick="sT({versnelling:'1'})">1</button><button class="t-btn" onclick="sT({versnelling:'2'})">2</button><button class="t-btn" onclick="sT({versnelling:'3'})">3</button><button class="t-btn" onclick="sT({versnelling:'4'})">4</button><button class="t-btn" onclick="sT({versnelling:'5'})">5</button>
@@ -70,11 +75,9 @@ html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 1
       <filter id="glowNeedle" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     </defs>
 
-    <!-- Groene knipperlichtpijlen linksboven en rechtsboven -->
     <polygon id="iKL" class="turn-arrow" points="168,54 185,39 185,48 202,48 202,60 185,60 185,69"/>
     <polygon id="iKR" class="turn-arrow" points="632,54 615,39 615,48 598,48 598,60 615,60 615,69"/>
 
-    <!-- Linkervleugel: OLIE, Brandstof & Tijd -->
     <g id="fuelWing">
       <path d="M 140,112 L 244,112 A 174,174 0 0,0 244,264 L 140,264 A 272,272 0 0,1 140,112 Z" fill="url(#wingRedL)"/>
       <path d="M 140,264 A 272,272 0 0,1 140,112" fill="none" stroke="#ff1e2d" stroke-width="2.4" filter="url(#glowRed)"/>
@@ -89,7 +92,6 @@ html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 1
       <text id="tijd" x="194" y="302" fill="#9ca3af" font-size="18" font-weight="600" text-anchor="middle">--:--</text>
     </g>
 
-    <!-- Rechtervleugel: ACCU, Versnellingsboog & Buitentemperatuur -->
     <g id="gearWing">
       <path d="M 660,112 L 556,112 A 174,174 0 0,1 556,264 L 660,264 A 272,272 0 0,0 660,112 Z" fill="url(#wingRedR)"/>
       <path d="M 660,112 A 272,272 0 0,1 660,264" fill="none" stroke="#ff1e2d" stroke-width="2.4" filter="url(#glowRed)"/>
@@ -100,10 +102,9 @@ html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 1
       <text x="622" y="206" fill="#9ca3af" font-size="10" font-weight="700" text-anchor="middle">GEAR</text>
       <g id="gearArcContainer"></g>
       <line x1="554" y1="278" x2="658" y2="278" stroke="var(--cyan)" stroke-width="2"/>
-      <text id="tmp" x="606" y="302" fill="#9ca3af" font-size="18" font-weight="600" text-anchor="middle">14°C</text>
+      <text id="tmp" x="606" y="302" fill="#9ca3af" font-size="18" font-weight="600" text-anchor="middle">--°C</text>
     </g>
 
-    <!-- Centrale Klok -->
     <g id="centerDial">
       <circle cx="400" cy="188" r="168" fill="url(#bezelRing)"/>
       <circle cx="400" cy="188" r="161" fill="#000000" stroke="#2d333d" stroke-width="1.5"/>
@@ -112,19 +113,15 @@ html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 1
       <text x="336" y="291" text-anchor="middle" fill="#9ca3af" font-size="9.5" font-weight="700">x1000</text>
       <text x="336" y="301" text-anchor="middle" fill="#9ca3af" font-size="9.5" font-weight="700">r/min</text>
 
-      <!-- Grote snelheid -->
       <text id="spd" x="400" y="196" text-anchor="middle" fill="#ffffff" font-size="74" font-weight="800" font-style="italic" letter-spacing="-2">0</text>
-      <text x="400" y="217" text-anchor="middle" fill="#9ca3af" font-size="13" font-weight="600">km/h</text>
+      <text id="spdSub" x="400" y="217" text-anchor="middle" fill="#9ca3af" font-size="13" font-weight="600">GPS zoeken...</text>
 
-      <!-- Waarschuwingsiconen binnenin de klok -->
       <g transform="translate(0, 232)">
-        <!-- Olie / Temp rood -->
         <g id="iO" class="warn-icon oil" transform="translate(338, 0)" stroke="#ef4444" stroke-width="2" fill="none" stroke-linecap="round">
           <line x1="12" y1="2" x2="12" y2="16"/><line x1="12" y1="5" x2="17" y2="5"/><line x1="12" y1="9" x2="17" y2="9"/><line x1="12" y1="13" x2="17" y2="13"/>
           <circle cx="12" cy="17" r="2.5" fill="#ef4444"/>
           <path d="M 3,16 Q 7.5,14 12,16 Q 16.5,18 21,16"/><path d="M 2,21 Q 7,19 12,21 Q 17,23 22,21"/>
         </g>
-        <!-- Grootlicht blauw -->
         <g id="iL" class="warn-icon hi" transform="translate(386, 2)">
           <path d="M 14,2 C 21,2 25,6 25,10 C 25,14 21,18 14,18 Z" fill="#3b82f6"/>
           <line x1="2" y1="4" x2="11" y2="4" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
@@ -132,7 +129,6 @@ html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 1
           <line x1="2" y1="12" x2="11" y2="12" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
           <line x1="2" y1="16" x2="11" y2="16" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
         </g>
-        <!-- ABS amber -->
         <g id="iA" class="warn-icon abs" transform="translate(432, 0)">
           <circle cx="12" cy="11" r="8.5" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
           <path d="M 3,4 A 11,11 0 0 0 3,18" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round"/>
@@ -141,21 +137,20 @@ html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 1
         </g>
       </g>
 
-      <!-- Trip & ODO onderaan in de klok -->
-      <g style="cursor:pointer" onclick="event.stopPropagation();if(confirm('Trip teller resetten?'))fetch('/reset_trip',{method:'POST'})">
+      <g style="cursor:pointer" onclick="event.stopPropagation();if(confirm('Trip teller resetten?'))resetTrip()">
         <text id="trp" x="400" y="284" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="600">0.0</text>
         <text id="odo" x="400" y="303" text-anchor="middle" fill="#d1d5db" font-size="15" font-weight="600">68420</text>
       </g>
 
-      <!-- Gele toerenteller-wijzer aan de buitenrand -->
       <g id="needleRpm" class="needle" transform="rotate(-135)" filter="url(#glowNeedle)">
         <polygon points="397.8,74 402.2,74 401.2,33 398.8,33" fill="var(--needle)"/>
       </g>
     </g>
   </svg>
 </div>
+
 <script>
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 function tekenBoog(id, cx, cy, rIn, rOut, sDeg, eDeg, n, isFuel) {
   const c = $(id), rL = rIn - 4;
@@ -186,32 +181,79 @@ tekenBoog('gearArcContainer', 400, 188, 183, 202, 25, -25, 5, false);
   $('ticksRpm').innerHTML = h;
 })();
 
-let cur = {}, lW = 0, hudTimer = null;
+function updateKlok() { $('tijd').textContent = new Date().toTimeString().slice(0, 5); }
+updateKlok(); setInterval(updateKlok, 1000);
+
+let lW = 0;
+function haalWeer(la = 51.4167, lo = 4.1833) {
+  if (Date.now() - lW < 600000) return; lW = Date.now();
+  const d = String.fromCharCode(46);
+  fetch(`https://api${d}open-meteo${d}com/v1/forecast?latitude=${la}&longitude=${lo}&current_weather=true`)
+    .then(r => r.json()).then(j => { if (j.current_weather) $('tmp').textContent = Math.round(j.current_weather.temperature) + '°C'; })
+    .catch(() => { lW = 0; });
+}
+setTimeout(() => haalWeer(), 1500); setInterval(() => haalWeer(), 600000);
+
+let odoKm = parseFloat(localStorage.getItem('bmw_odo_km')) || 68420.0;
+let tripKm = parseFloat(localStorage.getItem('bmw_trip_km')) || 0.0;
+let vorigePos = null;
+
+function updateTellerUI() { $('trp').textContent = tripKm.toFixed(1); $('odo').textContent = Math.round(odoKm); }
+updateTellerUI();
+
+function resetTrip() { tripKm = 0.0; localStorage.setItem('bmw_trip_km', '0.0'); updateTellerUI(); }
+
+function setSnelheidUI(kmh, subLabel = 'km/h') {
+  const spd = Math.max(0, Math.min(220, kmh));
+  $('spd').textContent = Math.round(spd); $('spdSub').textContent = subLabel;
+}
+
+function berekenAfstandKm(lat1, lon1, lat2, lon2) {
+  const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+if ('geolocation' in navigator) {
+  navigator.geolocation.watchPosition(
+    (pos) => {
+      const { latitude, longitude, speed, accuracy } = pos.coords;
+      haalWeer(latitude, longitude);
+      let kmh = (speed !== null && !isNaN(speed)) ? (speed < 0.7 ? 0 : speed * 3.6) : 0;
+      setSnelheidUI(kmh, 'km/h');
+      if (vorigePos && accuracy < 35 && kmh >= 3) {
+        const delta = berekenAfstandKm(vorigePos.lat, vorigePos.lon, latitude, longitude);
+        if (delta > 0.002 && delta < 0.5) {
+          tripKm += delta; odoKm += delta;
+          localStorage.setItem('bmw_trip_km', tripKm.toFixed(3));
+          localStorage.setItem('bmw_odo_km', odoKm.toFixed(3));
+          updateTellerUI();
+        }
+      }
+      vorigePos = { lat: latitude, lon: longitude };
+    },
+    () => { $('spdSub').textContent = 'geen GPS'; },
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
+  );
+} else { $('spdSub').textContent = 'geen GPS'; }
+
+async function houdSchermWakker() { try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') houdSchermWakker(); });
+houdSchermWakker();
+
+let cur = {}, hudTimer = null;
 function toggleHud(e) {
   if (e.target.closest('.hud-overlay')) return;
-  const hud = $('hudOverlay');
-  hud.classList.toggle('visible');
-  clearTimeout(hudTimer);
-  if (hud.classList.contains('visible')) {
-    hudTimer = setTimeout(() => { if (!$('tP').classList.contains('open')) hud.classList.remove('visible'); }, 6000);
-  }
+  const hud = $('hudOverlay'); hud.classList.toggle('visible'); clearTimeout(hudTimer);
+  if (hud.classList.contains('visible')) hudTimer = setTimeout(() => { if (!$('tP').classList.contains('open')) hud.classList.remove('visible'); }, 6000);
 }
 document.querySelector('.stage').addEventListener('click', toggleHud);
 
-setTimeout(() => haalWeer(51.4167, 4.1833), 1500);
-setInterval(() => haalWeer(51.4167, 4.1833), 600000);
-function haalWeer(la, lo) {
-  if (Date.now() - lW < 600000) return; lW = Date.now();
-  const d = String.fromCharCode(46);
-  fetch("https://api"+d+"open-meteo"+d+"com/v1/forecast?latitude="+la+"&longitude="+lo+"&current_weather=true")
-    .then(r => r.json()).then(j => { if (j.current_weather) fetch("/weer_update", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({temp:j.current_weather.temperature})}); }).catch(() => { lW = 0; });
-}
 function tTest() { $('tP').classList.toggle('open'); $('bT').classList.toggle('active'); }
 function tFull() { !document.fullscreenElement ? document.documentElement.requestFullscreen().catch(()=>{}) : document.exitFullscreen().catch(()=>{}); }
 let _tT = 0, _tP = {};
 function sT(p) {
-  if (!p.modus && cur.modus === 'auto') p.modus = 'lab';
-  Object.assign(_tP, p);
+  if (!p.modus && cur.modus === 'auto') p.modus = 'lab'; Object.assign(_tP, p);
   if (Date.now() - _tT > 65) { _tT = Date.now(); const d = _tP; _tP = {}; fetch('/test_update', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(d)}).catch(()=>{}); }
 }
 function tF(k) { sT({[k]: !cur[k]}); }
@@ -220,24 +262,23 @@ const fuelSegs = document.querySelectorAll('#fuelArcContainer .seg-arc'), gearSe
 function vStream() {
   const es = new EventSource('/stream');
   es.onopen = () => { $('mod').style.background = ''; };
-  es.onerror = () => { $('mod').textContent = '[OFFLINE]'; $('mod').style.background = '#ff1744'; es.close(); setTimeout(vStream, 2000); };
+  es.onerror = () => { $('mod').textContent = '[PI OFFLINE]'; $('mod').style.background = '#ff1744'; es.close(); setTimeout(vStream, 2000); };
   es.onmessage = e => {
     const d = JSON.parse(e.data); cur = d;
-    $('tijd').textContent = d.tijd; $('tmp').textContent = Math.round(d.buiten_temp) + '°C'; $('mod').textContent = '[' + d.modus.toUpperCase() + ']';
-    const rpm = Math.max(0, Math.min(9000, d.toeren)), spd = Math.max(0, Math.min(220, d.snelheid));
-    $('spd').textContent = Math.round(spd); $('needleRpm').setAttribute('transform', `rotate(${-135 + (rpm/9000)*270})`);
-    $('trp').textContent = (+d.trip_km).toFixed(1); $('odo').textContent = Math.round(d.odo_km);
-    $('oli').textContent = Math.round(d.olie_temp) + '°C'; $('acc').textContent = (+d.accu).toFixed(1) + 'V'; $('gear').textContent = d.versnelling;
-    $('gear').setAttribute('fill', d.versnelling === 'N' ? '#22c55e' : '#ffffff');
-    const actF = Math.round((d.benzine_pct / 100) * 10);
-    fuelSegs.forEach((s, i) => s.classList.toggle('on', i < actF));
-    const gNum = parseInt(d.versnelling) || 0;
-    gearSegs.forEach((s, i) => s.classList.toggle('on', i < gNum));
+    $('mod').textContent = '[' + d.modus.toUpperCase() + ']';
+    const rpm = Math.max(0, Math.min(9000, d.toeren));
+    $('needleRpm').setAttribute('transform', `rotate(${-135 + (rpm/9000)*270})`);
+    $('oli').textContent = Math.round(d.olie_temp) + '°C'; $('acc').textContent = (+d.accu).toFixed(1) + 'V';
+    $('gear').textContent = d.versnelling; $('gear').setAttribute('fill', d.versnelling === 'N' ? '#22c55e' : '#ffffff');
+    const actF = Math.round((d.benzine_pct / 100) * 10); fuelSegs.forEach((s, i) => s.classList.toggle('on', i < actF));
+    const gNum = parseInt(d.versnelling) || 0; gearSegs.forEach((s, i) => s.classList.toggle('on', i < gNum));
     $('iKL').classList.toggle('on', !!d.knipper_l); $('iKR').classList.toggle('on', !!d.knipper_r);
     $('iO').classList.toggle('on', !!d.olie_alarm); $('iA').classList.toggle('on', !!d.abs_alarm); $('iL').classList.toggle('on', !!d.grootlicht);
   };
 }
 vStream();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
 let _sx = 0, _sy = 0;
 document.addEventListener("touchstart", e => { _sx = e.touches[0].clientX; _sy = e.touches[0].clientY; }, {passive: true});
