@@ -142,19 +142,20 @@ body.day .ind { background: rgba(0,0,0,0.06); }
 .ind.k.on { animation: knipper .7s infinite; }
 </style>
 </head>
+
 <body>
 <div class="topbar">
   <div class="topbar-left">
     <svg width="20" height="20" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0b0e14" stroke="#fff" stroke-width="6"/><path d="M50 50 L50 8 A42 42 0 0 1 92 50 Z" fill="#0066b1"/><path d="M50 50 L50 92 A42 42 0 0 1 8 50 Z" fill="#0066b1"/><path d="M50 50 L92 50 A42 42 0 0 1 50 92 Z" fill="#fff"/><path d="M50 50 L8 50 A42 42 0 0 1 50 8 Z" fill="#fff"/></svg>
     <span>R1100RS</span>
-    <span id="mod" class="badge">[AUTO]</span>
+    <span id="mod" class="badge">[CONNECTING]</span>
   </div>
   <div>
     <span>🕑 <span id="tijd">--:--</span></span>
-    <span style="margin-left:12px">🌡 <span id="tmp">14.5</span> °C</span>
+    <span style="margin-left:12px">🌡 <span id="tmp">--.-</span> °C</span>
   </div>
   <div class="topbar-right">
-    <button class="btn" onclick="fetch('/wifi_toggle',{method:'POST'}).then(r=>r.text()).then(t=>alert('Wi-Fi: '+t))">📶 WI-FI</button>
+    <button class="btn" onclick="fetch('/wifi_toggle',{method:'POST'}).then(r=>r.text()).then(t=>alert('Wi-Fi: '+t)).catch(()=>alert('Pi offline'))">📶 WI-FI</button>
     <button id="bT" class="btn" onclick="tTest()">⚙ TEST</button>
     <button class="btn" onclick="document.body.classList.toggle('day')">☀</button>
     <button class="btn" onclick="tFull()">⛶</button>
@@ -162,7 +163,11 @@ body.day .ind { background: rgba(0,0,0,0.06); }
 </div>
 
 <div id="tP" class="testpanel">
-  <div>RPM <input type="range" min="0" max="9000" step="100" value="1100" oninput="sT({toeren:+this.value})"> KM/H <input type="range" min="0" max="220" value="0" oninput="sT({snelheid:+this.value})"> TANK <input type="range" min="0" max="100" step="5" value="75" oninput="sT({benzine_pct:+this.value})"></div>
+  <div>
+    RPM <input type="range" min="0" max="9000" step="100" value="1100" oninput="sT({toeren:+this.value})">
+    KM/H <input type="range" min="0" max="220" value="0" oninput="setSnelheidUI(+this.value, 'TEST KM/H')">
+    TANK <input type="range" min="0" max="100" step="5" value="75" oninput="sT({benzine_pct:+this.value})">
+  </div>
   <div>
     <button class="t-btn" onclick="sT({modus:'auto'})">AUTO</button><button class="t-btn" onclick="sT({modus:'gpio'})">GPIO</button><button class="t-btn" onclick="sT({modus:'lab'})">LAB</button>
     <button class="t-btn" onclick="sT({versnelling:'N'})">N</button><button class="t-btn" onclick="sT({versnelling:'1'})">1</button><button class="t-btn" onclick="sT({versnelling:'2'})">2</button><button class="t-btn" onclick="sT({versnelling:'3'})">3</button><button class="t-btn" onclick="sT({versnelling:'4'})">4</button><button class="t-btn" onclick="sT({versnelling:'5'})">5</button>
@@ -171,7 +176,6 @@ body.day .ind { background: rgba(0,0,0,0.06); }
 </div>
 
 <div class="cockpit">
-  <!-- LINKER KLOK: TOERENTELLER -->
   <div class="gauge-wrap">
     <div class="bezel">
       <div class="dial">
@@ -184,14 +188,13 @@ body.day .ind { background: rgba(0,0,0,0.06); }
           </g>
         </svg>
         <div class="dial-digital">
-          <div id="rpm" class="dial-val">1100</div>
+          <div id="rpm" class="dial-val">0</div>
           <div class="dial-sub">TOEREN</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MIDDENKOLOM: VERSNELLING & SENSOREN -->
   <div class="center-col">
     <div class="gear-box">
       <div class="gear-lbl">GEAR</div>
@@ -204,12 +207,11 @@ body.day .ind { background: rgba(0,0,0,0.06); }
     </div>
     <div class="odo-bar">
       <span>TRIP <b id="trp">0.0</b></span>
-      <button class="btn" style="padding:1px 5px;font-size:.65rem" onclick="fetch('/reset_trip',{method:'POST'})">RST</button>
+      <button class="btn" style="padding:1px 5px;font-size:.65rem" onclick="resetTrip()">RST</button>
       <span>ODO <b id="odo">68420</b></span>
     </div>
   </div>
 
-  <!-- RECHTER KLOK: SNELHEIDSMETER -->
   <div class="gauge-wrap">
     <div class="bezel">
       <div class="dial">
@@ -223,7 +225,7 @@ body.day .ind { background: rgba(0,0,0,0.06); }
         </svg>
         <div class="dial-digital">
           <div id="spd" class="dial-val">0</div>
-          <div id="sLbl" class="dial-sub">GPS KM/H</div>
+          <div id="sLbl" class="dial-sub">GPS ZOEKEN...</div>
         </div>
       </div>
     </div>
@@ -240,9 +242,9 @@ body.day .ind { background: rgba(0,0,0,0.06); }
   <div id="iR" class="ind r">REM</div>
   <div id="iKR" class="ind k">&gt;&gt;&gt;</div>
 </div>
-
 <script>
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
+
 function bouwKlok(gId, maxVal, stepMaj, stepMin, redFrom, deelDoor) {
   const g = $(gId);
   let html = '';
@@ -269,56 +271,103 @@ function bouwKlok(gId, maxVal, stepMaj, stepMin, redFrom, deelDoor) {
 bouwKlok('ticksRpm', 9000, 1000, 250, 7500, 1000);
 bouwKlok('ticksSpd', 220, 20, 5, null, 1);
 
-let cur={}, lW=0;
-setTimeout(()=>haalWeer(51.4167,4.1833),1500);
-setInterval(()=>haalWeer(51.4167,4.1833),600000);
-function haalWeer(la,lo){
-  if(Date.now()-lW<600000)return;lW=Date.now();
-  const d=String.fromCharCode(46);
-  fetch("https://api"+d+"open-meteo"+d+"com/v1/forecast?latitude="+la+"&longitude="+lo+"&current_weather=true")
-  .then(r=>r.json()).then(j=>{
-    if(j.current_weather)fetch("/weer_update",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({temp:j.current_weather.temperature})});
-  }).catch(()=>{lW=0});
-}
-function tTest(){$('tP').classList.toggle('open');$('bT').classList.toggle('active')}
-function tFull(){!document.fullscreenElement?document.documentElement.requestFullscreen().catch(()=>{}):document.exitFullscreen().catch(()=>{})}
-let _tT=0,_tP={};
-function sT(p){
-  if(!p.modus&&cur.modus==='auto')p.modus='lab';
-  Object.assign(_tP,p);
-  const nu=Date.now();
-  if(nu-_tT>65){_tT=nu;const d=_tP;_tP={};fetch('/test_update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).catch(()=>{});}
-}
-function tF(k){sT({[k]:!cur[k]})}
+function updateKlok() { $('tijd').textContent = new Date().toTimeString().slice(0, 5); }
+updateKlok(); setInterval(updateKlok, 1000);
 
-function vStream(){const es=new EventSource('/stream');es.onopen=()=>{$('mod').style.background='';};es.onerror=()=>{$('mod').textContent='[OFFLINE]';$('mod').style.background='#ff1744';es.close();setTimeout(vStream,2000);};es.onmessage=e=>{
-  const d=JSON.parse(e.data);cur=d;
-  $('tijd').textContent=d.tijd;
-  $('tmp').textContent=(+d.buiten_temp).toFixed(1);
-  $('mod').textContent='['+d.modus.toUpperCase()+']';
-  const rpm = Math.max(0, Math.min(9000, d.toeren));
-  const spd = Math.max(0, Math.min(220, d.snelheid));
-  $('rpm').textContent=Math.round(rpm);
-  $('spd').textContent=Math.round(spd);
-  $('needleRpm').setAttribute('transform', `rotate(${-135 + (rpm/9000)*270})`);
-  $('needleSpd').setAttribute('transform', `rotate(${-135 + (spd/220)*270})`);
-  $('trp').textContent=(+d.trip_km).toFixed(1);
-  $('odo').textContent=Math.round(d.odo_km);
-  $('gear').textContent=d.versnelling;
-  $('gear').className='gear-num'+(d.versnelling==='N'?'':' in');
-  $('tnk').textContent=Math.round(d.benzine_pct);
-  $('oli').textContent=Math.round(d.olie_temp);
-  $('acc').textContent=(+d.accu).toFixed(1);
-  $('iKL').classList.toggle('on',!!d.knipper_l);
-  $('iKR').classList.toggle('on',!!d.knipper_r);
-  $('iO').classList.toggle('on',!!d.olie_alarm);
-  $('iT').classList.toggle('on',d.benzine_pct<=15);
-  $('iA').classList.toggle('on',!!d.abs_alarm);
-  $('iD').classList.toggle('on',!!d.dimlicht);
-  $('iL').classList.toggle('on',!!d.grootlicht);
-  $('iR').classList.toggle('on',!!d.remlicht);
-};}
+let lW = 0;
+function haalWeer(la = 51.4167, lo = 4.1833) {
+  if (Date.now() - lW < 600000) return; lW = Date.now();
+  const d = String.fromCharCode(46);
+  fetch(`https://api${d}open-meteo${d}com/v1/forecast?latitude=${la}&longitude=${lo}&current_weather=true`)
+    .then(r => r.json()).then(j => { if (j.current_weather) $('tmp').textContent = (+j.current_weather.temperature).toFixed(1); })
+    .catch(() => { lW = 0; });
+}
+setTimeout(() => haalWeer(), 1500); setInterval(() => haalWeer(), 600000);
+
+let odoKm = parseFloat(localStorage.getItem('bmw_odo_km')) || 68420.0;
+let tripKm = parseFloat(localStorage.getItem('bmw_trip_km')) || 0.0;
+let vorigePos = null;
+
+function updateTellerUI() { $('trp').textContent = tripKm.toFixed(1); $('odo').textContent = Math.round(odoKm); }
+updateTellerUI();
+
+function resetTrip() { tripKm = 0.0; localStorage.setItem('bmw_trip_km', '0.0'); updateTellerUI(); }
+
+function setSnelheidUI(kmh, label = null) {
+  const spd = Math.max(0, Math.min(220, kmh));
+  $('spd').textContent = Math.round(spd);
+  $('needleSpd').setAttribute('transform', `rotate(${-135 + (spd / 220) * 270})`);
+  if (label) $('sLbl').textContent = label;
+}
+
+function berekenAfstandKm(lat1, lon1, lat2, lon2) {
+  const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+if ('geolocation' in navigator) {
+  navigator.geolocation.watchPosition(
+    (pos) => {
+      const { latitude, longitude, speed, accuracy } = pos.coords;
+      haalWeer(latitude, longitude);
+      let kmh = (speed !== null && !isNaN(speed)) ? (speed < 0.7 ? 0 : speed * 3.6) : 0;
+      setSnelheidUI(kmh, `GPS (±${Math.round(accuracy)}m)`);
+      if (vorigePos && accuracy < 35 && kmh >= 3) {
+        const delta = berekenAfstandKm(vorigePos.lat, vorigePos.lon, latitude, longitude);
+        if (delta > 0.002 && delta < 0.5) {
+          tripKm += delta; odoKm += delta;
+          localStorage.setItem('bmw_trip_km', tripKm.toFixed(3));
+          localStorage.setItem('bmw_odo_km', odoKm.toFixed(3));
+          updateTellerUI();
+        }
+      }
+      vorigePos = { lat: latitude, lon: longitude };
+    },
+    () => { $('sLbl').textContent = 'GPS GEEN FIX'; },
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
+  );
+} else { $('sLbl').textContent = 'GEEN GPS HARDWARE'; }
+
+async function houdSchermWakker() { try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') houdSchermWakker(); });
+houdSchermWakker();
+
+let cur = {};
+function tTest() { $('tP').classList.toggle('open'); $('bT').classList.toggle('active'); }
+function tFull() { !document.fullscreenElement ? document.documentElement.requestFullscreen().catch(() => {}) : document.exitFullscreen().catch(() => {}); }
+
+let _tT = 0, _tP = {};
+function sT(p) {
+  if (!p.modus && cur.modus === 'auto') p.modus = 'lab'; Object.assign(_tP, p);
+  const nu = Date.now();
+  if (nu - _tT > 65) { _tT = nu; const d = _tP; _tP = {}; fetch('/test_update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).catch(() => {}); }
+}
+function tF(k) { sT({ [k]: !cur[k] }); }
+
+function vStream() {
+  const es = new EventSource('/stream');
+  es.onopen = () => { $('mod').style.background = ''; };
+  es.onerror = () => { $('mod').textContent = '[PI OFFLINE]'; $('mod').style.background = '#ff1744'; es.close(); setTimeout(vStream, 2000); };
+  es.onmessage = e => {
+    const d = JSON.parse(e.data); cur = d;
+    $('mod').textContent = '[' + d.modus.toUpperCase() + ']';
+    const rpm = Math.max(0, Math.min(9000, d.toeren));
+    $('rpm').textContent = Math.round(rpm);
+    $('needleRpm').setAttribute('transform', `rotate(${-135 + (rpm / 9000) * 270})`);
+    $('gear').textContent = d.versnelling; $('gear').className = 'gear-num' + (d.versnelling === 'N' ? '' : ' in');
+    $('tnk').textContent = Math.round(d.benzine_pct); $('oli').textContent = Math.round(d.olie_temp); $('acc').textContent = (+d.accu).toFixed(1);
+    $('iKL').classList.toggle('on', !!d.knipper_l); $('iKR').classList.toggle('on', !!d.knipper_r);
+    $('iO').classList.toggle('on', !!d.olie_alarm); $('iT').classList.toggle('on', d.benzine_pct <= 15);
+    $('iA').classList.toggle('on', !!d.abs_alarm); $('iD').classList.toggle('on', !!d.dimlicht);
+    $('iL').classList.toggle('on', !!d.grootlicht); $('iR').classList.toggle('on', !!d.remlicht);
+  };
+}
 vStream();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
+<script>/* SWIPE_V2 */ let sx=0; document.addEventListener('touchstart',e=>sx=e.changedTouches[0].screenX,{passive:true}); document.addEventListener('touchend',e=>{if(Math.abs(e.changedTouches[0].screenX-sx)>70)location.href='/?v='+Date.now()},{passive:true});</script>
 </body>
-<script>/* SWIPE_V2 */ let sx=0; document.addEventListener('touchstart',e=>sx=e.changedTouches[0].screenX,{passive:true}); document.addEventListener('touchend',e=>{if(Math.abs(e.changedTouches[0].screenX-sx)>70)location.href='/?v='+Date.now()},{passive:true});</script></html>
+</html>
+
