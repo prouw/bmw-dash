@@ -119,9 +119,6 @@ def sw(): return send_file(os.path.join(BASE_DIR, "sw.js"))
 @app.route("/")
 def index(): return send_file(os.path.join(BASE_DIR, "index.html"))
 
-@app.route("/klassiek")
-def klassiek(): return send_file(os.path.join(BASE_DIR, "klassiek.html"))
-
 @app.route("/test_update", methods=["POST"])
 def test_update():
     g = request.get_json(silent=True) or {}
