@@ -280,12 +280,6 @@ vStream();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
-let _sx = 0, _sy = 0;
-document.addEventListener("touchstart", e => { _sx = e.touches[0].clientX; _sy = e.touches[0].clientY; }, {passive: true});
-document.addEventListener("touchend", e => {
-  const dx = e.changedTouches[0].clientX - _sx, dy = e.changedTouches[0].clientY - _sy;
-  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)) window.location.href = "/klassiek?t=" + Date.now();
-}, {passive: true});
 </script>
 </body>
 </html>
