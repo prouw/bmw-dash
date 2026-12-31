@@ -232,7 +232,7 @@ html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 1
 const $ = id => document.getElementById(id);
 const PI_CANDIDATES = (location.port === "5000")
   ? [""]
-  : ["http://bmw.local:5000", "http://10.42.0.1:5000"];
+  : ["http://bmw.local:5000", "http://192.168.1.87:5000", "http://10.42.0.1:5000"];
 let piIdx = 0;
 let PI_BASE = PI_CANDIDATES[0];
 
