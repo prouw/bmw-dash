@@ -265,14 +265,28 @@ function updateKlok() { $('tijd').textContent = new Date().toTimeString().slice(
 updateKlok(); setInterval(updateKlok, 1000);
 
 let lW = 0;
+const opgeslagenTmp = JSON.parse(localStorage.getItem('bmw_weer_cache') || 'null');
+if (opgeslagenTmp && (Date.now() - opgeslagenTmp.tijd < 7200000)) {
+  $('tmp').textContent = opgeslagenTmp.waarde;
+}
+
 function haalWeer(la = 51.4167, lo = 4.1833) {
-  if (Date.now() - lW < 600000) return; lW = Date.now();
+  if (Date.now() - lW < 600000) return;
+  lW = Date.now();
   const d = String.fromCharCode(46);
   fetch(`https://api${d}open-meteo${d}com/v1/forecast?latitude=${la}&longitude=${lo}&current_weather=true`)
-    .then(r => r.json()).then(j => { if (j.current_weather) $('tmp').textContent = Math.round(j.current_weather.temperature) + '°C'; })
+    .then(r => r.json())
+    .then(j => {
+      if (j.current_weather) {
+        const tekst = Math.round(j.current_weather.temperature) + '°C';
+        $('tmp').textContent = tekst;
+        localStorage.setItem('bmw_weer_cache', JSON.stringify({ waarde: tekst, tijd: Date.now() }));
+      }
+    })
     .catch(() => { lW = 0; });
 }
-setTimeout(() => haalWeer(), 1500); setInterval(() => haalWeer(), 600000);
+setTimeout(() => haalWeer(), 1500);
+setInterval(() => haalWeer(), 600000);
 
 let odoKm = parseFloat(localStorage.getItem('bmw_odo_km')) || 68420.0;
 let tripKm = parseFloat(localStorage.getItem('bmw_trip_km')) || 0.0;
