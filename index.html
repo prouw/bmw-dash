@@ -397,6 +397,7 @@ function sT(p) {
 function tF(k) { sT({[k]: !cur[k]}); }
 
 function vStream() {
+  PI_BASE = PI_CANDIDATES[piIdx];
   const es = new EventSource(PI_BASE + '/stream');
   es.onopen = () => {
     const wasOffline = !piOnline;
@@ -411,7 +412,8 @@ function vStream() {
     $('mod').style.background = '#c60b1e';
     $('mod').style.color = '#ffc400';
     es.close();
-    setTimeout(vStream, 3000);
+    piIdx = (piIdx + 1) % PI_CANDIDATES.length;
+    setTimeout(vStream, 2000);
   };
   es.onmessage = e => { piOnline = true; renderData(JSON.parse(e.data)); };
 }
