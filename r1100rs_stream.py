@@ -1,5 +1,5 @@
 import socket, struct, subprocess, json, os, time, math, threading
-from flask import Flask, Response, send_file, request
+from flask import Flask, Response, send_file, request, jsonify
 
 try:
     from gpiozero import Device, Button, LED
@@ -11,6 +11,7 @@ except Exception:
 
 app = Flask(__name__)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ONDERHOUD_BESTAND = os.path.join(BASE_DIR, "onderhoud.json")
 
 moto_data = {
     "toeren": 0, "versnelling": "N", "olie_temp": 85,
@@ -24,6 +25,28 @@ pulsen, knoppen, outputs = {"rpm": 0}, {}, {}
 knipper_state = {"kant": None, "tot": 0.0, "vastgehouden": False, "ingedrukt_sinds": 0.0}
 GEAR_TABEL = {(0,0,0):"N", (1,0,0):"1", (0,1,0):"2", (1,1,0):"3", (0,0,1):"4", (1,0,1):"5"}
 
+@app.after_request
+def add_cors_headers(response):
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    return response
+
+def laad_onderhoud_bestand():
+    if os.path.exists(ONDERHOUD_BESTAND):
+        try:
+            with open(ONDERHOUD_BESTAND, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {"odo_km": 68420.0, "items": [], "logs": []}
+
+def sla_onderhoud_bestand_op(data):
+    try:
+        with open(ONDERHOUD_BESTAND, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+    except Exception:
+        pass
 def tel_rpm_puls(): pulsen["rpm"] += 1; moto_data["modus"] = "gpio"
 def _toggle_dimlicht(): moto_data["dimlicht"] = not moto_data["dimlicht"]; moto_data["modus"] = "gpio"
 def _toggle_grootlicht(): moto_data["grootlicht"] = not moto_data["grootlicht"]; moto_data["modus"] = "gpio"
@@ -106,7 +129,6 @@ def simulatie_loop():
                 moto_data["toeren"] = 2800 + ((c - 2.0) % 3.2) * 1650
             moto_data["knipper_l"], moto_data["abs_alarm"] = (int(t) % 6 == 0), (c < 1.5)
         t += dt; time.sleep(dt)
-
 @app.route("/manifest.json")
 def manifest(): return send_file(os.path.join(BASE_DIR, "manifest.json"))
 
@@ -117,10 +139,40 @@ def icon(): return send_file(os.path.join(BASE_DIR, "icon.svg"))
 def sw(): return send_file(os.path.join(BASE_DIR, "sw.js"))
 
 @app.route("/")
+@app.route("/index.html")
 def index(): return send_file(os.path.join(BASE_DIR, "index.html"))
 
-@app.route("/test_update", methods=["POST"])
+@app.route("/onderhoud_sync", methods=["GET", "POST", "OPTIONS"])
+def onderhoud_sync():
+    if request.method == "OPTIONS":
+        return ("", 204)
+    server_data = laad_onderhoud_bestand()
+    if request.method == "GET":
+        return jsonify(server_data)
+
+    client_data = request.get_json(silent=True) or {}
+    merged_odo = max(float(server_data.get("odo_km", 0)), float(client_data.get("odo_km", 0)))
+
+    s_items = {it["id"]: it for it in server_data.get("items", []) if "id" in it}
+    for it in client_data.get("items", []):
+        iid = it.get("id")
+        if iid and (iid not in s_items or it.get("updated", 0) >= s_items[iid].get("updated", 0)):
+            s_items[iid] = it
+
+    log_map = {l["id"]: l for l in server_data.get("logs", []) if "id" in l}
+    for l in client_data.get("logs", []):
+        if "id" in l:
+            log_map[l["id"]] = l
+    merged_logs = sorted(log_map.values(), key=lambda x: x.get("id", 0), reverse=True)[:100]
+
+    result = {"odo_km": merged_odo, "items": list(s_items.values()), "logs": merged_logs}
+    sla_onderhoud_bestand_op(result)
+    return jsonify(result)
+
+@app.route("/test_update", methods=["POST", "OPTIONS"])
 def test_update():
+    if request.method == "OPTIONS":
+        return ("", 204)
     g = request.get_json(silent=True) or {}
     nu = time.time()
     for k, v in g.items():
@@ -133,11 +185,13 @@ def test_update():
     moto_data["neutraal"] = (moto_data["versnelling"] == "N")
     return ("", 204)
 
-@app.route("/wifi_toggle", methods=["POST"])
+@app.route("/wifi_toggle", methods=["POST", "OPTIONS"])
 def wifi_toggle():
+    if request.method == "OPTIONS":
+        return ("", 204)
     actief = subprocess.getoutput("nmcli -t -f NAME con show --active")
     doel = "Rouw" if "PiHotspot" in actief else "PiHotspot"
-    subprocess.Popen(["sudo","nmcli", "con", "up", doel])
+    subprocess.Popen(["sudo", "nmcli", "con", "up", doel])
     return (doel, 200)
 
 @app.route("/bmw_r1100rs.xml")
