@@ -4,50 +4,85 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>BMW R1100RS Cockpit</title>
-<link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-:root { --bg: #000000; --text: #ffffff; --muted: #8a96a8; --cyan: #18b5c9; --needle: #e5c138; --bmw: #0066b1; }
-body.day { --bg: #e2e8f0; --text: #0f172a; --muted: #475569; --needle: #dc2626; }
+:root { --bg: #080404; --text: #ffffff; --muted: #b8a398; --cyan: #facc15; --needle: #ef4444; --bmw: #c60b1e; --gold: #ffc400; }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
 html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 100%; display: flex; flex-direction: column; overflow: hidden; touch-action: none; }
 .hud-overlay { position: fixed; top: 0; left: 0; right: 0; z-index: 20; transform: translateY(-100%); transition: transform 0.22s ease; }
 .hud-overlay.visible { transform: translateY(0); }
-.topbar { display: flex; justify-content: space-between; align-items: center; padding: 5px 14px; background: rgba(10,12,16,0.94); border-bottom: 1px solid #262d38; font-size: .78rem; font-weight: 700; color: #fff; backdrop-filter: blur(6px); }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 5px 14px; background: rgba(15,6,6,0.95); border-bottom: 1px solid #4a1515; font-size: .78rem; font-weight: 700; color: #fff; backdrop-filter: blur(6px); }
 .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; }
-.badge { background: var(--bmw); padding: 2px 7px; border-radius: 4px; font-size: .7rem; }
-.btn { background: #191e26; color: #fff; border: 1px solid #303846; padding: 3px 8px; border-radius: 4px; cursor: pointer; font-weight: 700; font-size: .74rem; }
-.btn.active { background: #ffab00; color: #000; }
-.testpanel { display: none; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; padding: 6px 14px; background: rgba(19,23,31,0.96); border-bottom: 1px solid #2a313e; color: #fff; font-size: .72rem; }
+.badge { background: var(--bmw); color: var(--gold); padding: 2px 8px; border-radius: 4px; font-size: .7rem; }
+.btn { background: #260d0d; color: #fff; border: 1px solid #591c1c; padding: 3px 8px; border-radius: 4px; cursor: pointer; font-weight: 700; font-size: .74rem; }
+.btn.active { background: var(--gold); color: #000; }
+.testpanel { display: none; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; padding: 6px 14px; background: rgba(25,10,10,0.96); border-bottom: 1px solid #4a1515; color: #fff; font-size: .72rem; }
 .testpanel.open { display: flex; }
-.t-btn { background: #242c3b; color: #fff; border: 1px solid #3a465c; padding: 3px 7px; border-radius: 4px; cursor: pointer; }
+.t-btn { background: #3b1414; color: #fff; border: 1px solid #6b2121; padding: 3px 7px; border-radius: 4px; cursor: pointer; }
 .stage { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; padding: 0; position: relative; }
 .dash-svg { width: 100%; height: 100%; max-height: 100%; max-width: 100%; display: block; }
 .needle { transform-origin: 400px 188px; transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1); }
 .seg-arc { fill: rgba(255,255,255,0.14); transition: fill 0.12s, filter 0.12s; }
-.seg-arc.on { fill: #ffffff; filter: drop-shadow(0 0 4px rgba(255,255,255,0.75)); }
+.seg-arc.on { fill: var(--gold); filter: drop-shadow(0 0 4px rgba(255,196,0,0.75)); }
 .seg-arc.low.on { fill: #ff1744; filter: drop-shadow(0 0 6px #ff1744); }
 .turn-arrow { fill: #122418; opacity: 0.25; transition: fill 0.08s, opacity 0.08s, filter 0.08s; }
 .turn-arrow.on { fill: #22c55e; opacity: 1; filter: drop-shadow(0 0 10px rgba(34,197,94,0.85)); animation: blink .7s infinite; }
 .warn-icon { opacity: 0.14; transition: opacity 0.12s, filter 0.12s; }
 .warn-icon.on { opacity: 1; }
-.warn-icon.oil.on, .warn-icon.rem.on { filter: drop-shadow(0 0 6px #ef4444); }
+.warn-icon.oil.on { filter: drop-shadow(0 0 6px #ef4444); }
 .warn-icon.hi.on { filter: drop-shadow(0 0 6px #3b82f6); }
 .warn-icon.abs.on { filter: drop-shadow(0 0 6px #f59e0b); }
-.warn-icon.dim.on { filter: drop-shadow(0 0 6px #22c55e); }
 @keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0.2} }
+.maint-modal { position: fixed; inset: 0; z-index: 50; background: #0c1015; color: #f1f5f9; display: none; flex-direction: column; overflow-y: auto; padding: 12px 18px; touch-action: auto; user-select: text; }
+.maint-modal.open { display: flex; }
+.m-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 8px; margin-bottom: 12px; }
+.m-head-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.m-head h2 { color: #38bdf8; font-size: 1.05rem; letter-spacing: 0.5px; }
+.m-pill { background: #1e293b; border: 1px solid #334155; padding: 2px 9px; border-radius: 5px; font-size: .78rem; font-weight: 700; color: #fff; }
+.m-pill.mod { color: #38bdf8; border-color: #0284c7; }
+.m-pill.sync { color: #34d399; border-color: #059669; font-size: .7rem; }
+.m-close { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; padding: 5px 12px; border-radius: 5px; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.m-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; flex: 1; min-height: 0; }
+@media (max-width: 720px) { .m-grid { grid-template-columns: 1fr; } }
+.m-left-col { display: flex; flex-direction: column; gap: 12px; }
+.m-box { background: #131922; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 12px; }
+.m-box h3 { font-size: .76rem; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .6px; }
+.m-sensor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
+.m-tile { background: #0f141c; border: 1px solid #1e293b; border-radius: 6px; padding: 6px 8px; }
+.m-tile span { display: block; font-size: .62rem; color: #64748b; font-weight: 700; }
+.m-tile b { font-size: 1rem; color: #f8fafc; font-weight: 800; }
+.m-badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.m-badge { background: rgba(16, 185, 129, 0.12); border: 1px solid #10b981; color: #34d399; text-align: center; padding: 4px 2px; border-radius: 5px; font-size: .65rem; font-weight: 800; }
+.m-badge.err { background: rgba(239, 68, 68, 0.15); border-color: #ef4444; color: #f87171; }
+.m-log-in { display: flex; gap: 6px; margin-bottom: 8px; }
+.m-log-in input { flex: 1; background: #0f141c; border: 1px solid #334155; color: #fff; padding: 6px 8px; border-radius: 5px; font-size: .76rem; }
+.m-add-btn { background: #0284c7; color: #fff; border: 1px solid #38bdf8; padding: 4px 10px; border-radius: 5px; font-size: .74rem; font-weight: 700; cursor: pointer; }
+.m-log-list { max-height: 150px; overflow-y: auto; font-size: .72rem; color: #cbd5e1; }
+.m-log-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 7px; background: #0f141c; border: 1px solid #1e293b; border-radius: 5px; margin-bottom: 5px; }
+.m-del-btn { background: transparent; border: none; color: #f87171; font-weight: 800; cursor: pointer; padding: 2px 5px; }
+.m-item { background: #0f141c; border: 1px solid #1e293b; border-radius: 7px; padding: 8px 10px; margin-bottom: 8px; }
+.m-row-top { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; font-weight: 700; margin-bottom: 5px; }
+.m-check-btn { background: rgba(20, 184, 166, 0.15); color: #2dd4bf; border: 1px solid #14b8a6; padding: 3px 8px; border-radius: 4px; font-size: .68rem; font-weight: 800; cursor: pointer; }
+.m-bar { height: 6px; background: #1e293b; border-radius: 4px; overflow: hidden; margin-bottom: 5px; }
+.m-fill { height: 100%; background: #10b981; transition: width .3s; }
+.m-fill.amber { background: #f59e0b; }
+.m-fill.red { background: #ef4444; }
+.m-row-bot { display: flex; justify-content: space-between; font-size: .68rem; color: #64748b; font-weight: 600; }
 </style>
 </head>
-
-  <body>
+<body>
 <div id="hudOverlay" class="hud-overlay">
   <div class="topbar">
-    <div class="topbar-left"><svg width="20" height="20" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#0b0e14" stroke="#cbd5e1" stroke-width="5"/><path d="M50 50 L50 20 A30 30 0 0 1 80 50 Z" fill="#0066b1"/><path d="M50 50 L50 80 A30 30 0 0 1 20 50 Z" fill="#0066b1"/><path d="M50 50 L80 50 A30 30 0 0 1 50 80 Z" fill="#ffffff"/><path d="M50 50 L20 50 A30 30 0 0 1 50 20 Z" fill="#ffffff"/></svg><span>BMW R1100RS</span><span id="mod" class="badge">[CONNECTING]</span></div>
-    <div style="color:var(--cyan);font-size:.72rem">TIK OP SCHERM OM TE VERBERGEN</div>
+    <div class="topbar-left">
+      <svg width="20" height="20" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#0b0e14" stroke="#ffc400" stroke-width="5"/><path d="M50 50 L50 20 A30 30 0 0 1 80 50 Z" fill="#0066b1"/><path d="M50 50 L50 80 A30 30 0 0 1 20 50 Z" fill="#0066b1"/><path d="M50 50 L80 50 A30 30 0 0 1 50 80 Z" fill="#ffffff"/><path d="M50 50 L20 50 A30 30 0 0 1 50 20 Z" fill="#ffffff"/></svg>
+      <span style="color:var(--gold)">R1100RS ESPAÑA</span>
+      <span id="mod" class="badge">● PI ZOEKEN</span>
+    </div>
     <div class="topbar-right">
-      <button class="btn" onclick="fetch('/wifi_toggle',{method:'POST'}).then(r=>r.text()).then(t=>alert('Wi-Fi: '+t)).catch(()=>alert('Pi offline'))">📶 WI-FI</button>
+      <button class="btn" style="border-color:var(--gold);color:var(--gold)" onclick="openOnderhoud()">🔧 ONDERHOUD</button>
+      <button class="btn" onclick="fetch(PI_BASE + '/wifi_toggle',{method:'POST'}).then(r=>r.text()).then(t=>alert('Wi-Fi: '+t)).catch(()=>alert('Pi offline'))">📶 WI-FI</button>
       <button id="bT" class="btn" onclick="tTest()">⚙ TEST</button>
-      <button class="btn" onclick="document.body.classList.toggle('day')">☀</button>
       <button class="btn" onclick="tFull()">⛶</button>
     </div>
   </div>
@@ -67,54 +102,54 @@ html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 1
 <div class="stage">
   <svg class="dash-svg" viewBox="0 0 800 375" preserveAspectRatio="xMidYMid meet">
     <defs>
-      <linearGradient id="bezelRing" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6b7280"/><stop offset="35%" stop-color="#11151c"/><stop offset="70%" stop-color="#4b5563"/><stop offset="100%" stop-color="#090b0f"/></linearGradient>
-      <radialGradient id="dialRedGlow" cx="50%" cy="50%" r="50%"><stop offset="68%" stop-color="#000000" stop-opacity="0"/><stop offset="88%" stop-color="#99000d" stop-opacity="0.35"/><stop offset="97%" stop-color="#ef1a2d" stop-opacity="0.75"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>
-      <linearGradient id="wingRedL" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#7f0912" stop-opacity="0.55"/><stop offset="65%" stop-color="#3b0408" stop-opacity="0.22"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></linearGradient>
-      <linearGradient id="wingRedR" x1="100%" y1="50%" x2="0%" y2="50%"><stop offset="0%" stop-color="#7f0912" stop-opacity="0.55"/><stop offset="65%" stop-color="#3b0408" stop-opacity="0.22"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></linearGradient>
+      <linearGradient id="bezelRing" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffc400"/><stop offset="35%" stop-color="#1c0808"/><stop offset="70%" stop-color="#c60b1e"/><stop offset="100%" stop-color="#090303"/></linearGradient>
+      <radialGradient id="dialRedGlow" cx="50%" cy="50%" r="50%"><stop offset="68%" stop-color="#000000" stop-opacity="0"/><stop offset="88%" stop-color="#99000d" stop-opacity="0.45"/><stop offset="97%" stop-color="#ef1a2d" stop-opacity="0.8"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>
+      <linearGradient id="wingRedL" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#990914" stop-opacity="0.65"/><stop offset="65%" stop-color="#45050a" stop-opacity="0.28"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></linearGradient>
+      <linearGradient id="wingRedR" x1="100%" y1="50%" x2="0%" y2="50%"><stop offset="0%" stop-color="#990914" stop-opacity="0.65"/><stop offset="65%" stop-color="#45050a" stop-opacity="0.28"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></linearGradient>
       <filter id="glowRed" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <filter id="glowNeedle" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     </defs>
 
-    <polygon id="iKL" class="turn-arrow" points="168,54 185,39 185,48 202,48 202,60 185,60 185,69"/>
-    <polygon id="iKR" class="turn-arrow" points="632,54 615,39 615,48 598,48 598,60 615,60 615,69"/>
+    <polygon id="iKL" class="turn-arrow" points="168,334 185,319 185,328 202,328 202,340 185,340 185,349"/>
+    <polygon id="iKR" class="turn-arrow" points="632,334 615,319 615,328 598,328 598,340 615,340 615,349"/>
 
     <g id="fuelWing">
       <path d="M 140,112 L 244,112 A 174,174 0 0,0 244,264 L 140,264 A 272,272 0 0,1 140,112 Z" fill="url(#wingRedL)"/>
       <path d="M 140,264 A 272,272 0 0,1 140,112" fill="none" stroke="#ff1e2d" stroke-width="2.4" filter="url(#glowRed)"/>
-      <text x="194" y="72" fill="#9ca3af" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.5">OLIE</text>
+      <text x="194" y="72" fill="#b8a398" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.5">OLIE</text>
       <text id="oli" x="194" y="90" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">85°C</text>
-      <line x1="142" y1="98" x2="246" y2="98" stroke="var(--cyan)" stroke-width="2"/>
+      <line x1="142" y1="98" x2="246" y2="98" stroke="var(--gold)" stroke-width="2"/>
       <g id="fuelArcContainer"></g>
-      <text x="180" y="126" fill="#d1d5db" font-size="13" font-weight="700">F</text>
-      <text x="180" y="259" fill="#d1d5db" font-size="13" font-weight="700">E</text>
+      <text x="180" y="126" fill="#ffc400" font-size="13" font-weight="700">F</text>
+      <text x="180" y="259" fill="#ffc400" font-size="13" font-weight="700">E</text>
       <g transform="translate(160, 180)" fill="#e5e7eb"><rect x="2" y="2" width="11" height="16" rx="1.5"/><rect x="4.5" y="4.5" width="6" height="4.5" fill="#000"/><path d="M 13,5 L 16.5,7.5 L 16.5,14.5 Q 16.5,16.5 15,16.5 Q 13.5,16.5 13.5,14.5 L 13.5,10" fill="none" stroke="#e5e7eb" stroke-width="1.5"/><polygon points="19,8 23,10.5 19,13" fill="#e5e7eb"/></g>
-      <line x1="142" y1="278" x2="246" y2="278" stroke="var(--cyan)" stroke-width="2"/>
-      <text id="tijd" x="194" y="302" fill="#9ca3af" font-size="18" font-weight="600" text-anchor="middle">--:--</text>
+      <line x1="142" y1="278" x2="246" y2="278" stroke="var(--gold)" stroke-width="2"/>
+      <text id="tijd" x="194" y="302" fill="#e2d5d0" font-size="18" font-weight="600" text-anchor="middle">--:--</text>
     </g>
 
     <g id="gearWing">
       <path d="M 660,112 L 556,112 A 174,174 0 0,1 556,264 L 660,264 A 272,272 0 0,0 660,112 Z" fill="url(#wingRedR)"/>
       <path d="M 660,112 A 272,272 0 0,1 660,264" fill="none" stroke="#ff1e2d" stroke-width="2.4" filter="url(#glowRed)"/>
-      <text x="606" y="72" fill="#9ca3af" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.5">ACCU</text>
+      <text x="606" y="72" fill="#b8a398" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.5">ACCU</text>
       <text id="acc" x="606" y="90" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">13.8V</text>
-      <line x1="554" y1="98" x2="658" y2="98" stroke="var(--cyan)" stroke-width="2"/>
+      <line x1="554" y1="98" x2="658" y2="98" stroke="var(--gold)" stroke-width="2"/>
       <text id="gear" x="622" y="191" fill="#ffffff" font-size="25" font-weight="800" text-anchor="middle">N</text>
-      <text x="622" y="206" fill="#9ca3af" font-size="10" font-weight="700" text-anchor="middle">GEAR</text>
+      <text x="622" y="206" fill="#b8a398" font-size="10" font-weight="700" text-anchor="middle">GEAR</text>
       <g id="gearArcContainer"></g>
-      <line x1="554" y1="278" x2="658" y2="278" stroke="var(--cyan)" stroke-width="2"/>
-      <text id="tmp" x="606" y="302" fill="#9ca3af" font-size="18" font-weight="600" text-anchor="middle">--°C</text>
+      <line x1="554" y1="278" x2="658" y2="278" stroke="var(--gold)" stroke-width="2"/>
+      <text id="tmp" x="606" y="302" fill="#e2d5d0" font-size="18" font-weight="600" text-anchor="middle">--°C</text>
     </g>
 
     <g id="centerDial">
       <circle cx="400" cy="188" r="168" fill="url(#bezelRing)"/>
-      <circle cx="400" cy="188" r="161" fill="#000000" stroke="#2d333d" stroke-width="1.5"/>
+      <circle cx="400" cy="188" r="161" fill="#050202" stroke="#4a1515" stroke-width="1.5"/>
       <circle cx="400" cy="188" r="156" fill="url(#dialRedGlow)"/>
       <g id="ticksRpm"></g>
-      <text x="336" y="291" text-anchor="middle" fill="#9ca3af" font-size="9.5" font-weight="700">x1000</text>
-      <text x="336" y="301" text-anchor="middle" fill="#9ca3af" font-size="9.5" font-weight="700">r/min</text>
+      <text x="336" y="291" text-anchor="middle" fill="#b8a398" font-size="9.5" font-weight="700">x1000</text>
+      <text x="336" y="301" text-anchor="middle" fill="#b8a398" font-size="9.5" font-weight="700">r/min</text>
 
-      <text id="spd" x="400" y="196" text-anchor="middle" fill="#ffffff" font-size="74" font-weight="800" font-style="italic" letter-spacing="-2">0</text>
-      <text id="spdSub" x="400" y="217" text-anchor="middle" fill="#9ca3af" font-size="13" font-weight="600">GPS zoeken...</text>
+      <text id="spd" x="400" y="196" text-anchor="middle" fill="#fff8dc" font-size="74" font-weight="800" font-style="italic" letter-spacing="-2">0</text>
+      <text id="spdSub" x="400" y="217" text-anchor="middle" fill="#ffc400" font-size="13" font-weight="600">GPS zoeken...</text>
 
       <g transform="translate(0, 232)">
         <g id="iO" class="warn-icon oil" transform="translate(338, 0)" stroke="#ef4444" stroke-width="2" fill="none" stroke-linecap="round">
@@ -137,25 +172,70 @@ html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 1
         </g>
       </g>
 
-      <g style="cursor:pointer" onclick="event.stopPropagation();if(confirm('Trip teller resetten?'))resetTrip()">
-        <text id="trp" x="400" y="284" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="600">0.0</text>
-        <text id="odo" x="400" y="303" text-anchor="middle" fill="#d1d5db" font-size="15" font-weight="600">68420</text>
-      </g>
+      <text id="trp" x="400" y="284" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="600" style="cursor:pointer" onclick="event.stopPropagation();if(confirm('Trip teller resetten?'))resetTrip()">0.0</text>
+      <text id="odo" x="400" y="303" text-anchor="middle" fill="#ffc400" font-size="15" font-weight="600" style="cursor:pointer" onclick="event.stopPropagation();stelOdoIn()">68420</text>
 
       <g id="needleRpm" class="needle" transform="rotate(-135)" filter="url(#glowNeedle)">
-        <polygon points="397.8,74 402.2,74 401.2,33 398.8,33" fill="var(--needle)"/>
+        <polygon points="397.5,74 402.5,74 401.2,32 398.8,32" fill="#ffc400" stroke="#dc2626" stroke-width="0.8"/>
       </g>
     </g>
   </svg>
 </div>
 
+<div id="maintModal" class="maint-modal">
+  <div class="m-head">
+    <div class="m-head-left">
+      <h2>🔧 ONDERHOUD &amp; DIAGNOSE</h2>
+      <span class="m-pill"><b id="mOdo">68420</b> km</span>
+      <span id="mMod" class="m-pill mod">[AUTONOOM]</span>
+      <span id="mSync" class="m-pill sync">LOKAAL</span>
+    </div>
+    <button class="m-close" onclick="sluitOnderhoud()">✕ SLUITEN</button>
+  </div>
+  <div class="m-grid">
+    <div class="m-left-col">
+      <div class="m-box">
+        <h3>Live Sensorwaarden</h3>
+        <div class="m-sensor-grid">
+          <div class="m-tile"><span>OLIETEMP:</span><b id="mOlie">85°C</b></div>
+          <div class="m-tile"><span>ACCU:</span><b id="mAccu">13.8V</b></div>
+          <div class="m-tile"><span>BRANDSTOF:</span><b id="mTank">75%</b></div>
+          <div class="m-tile"><span>TOERENTAL:</span><b id="mRpm">0 rpm</b></div>
+          <div class="m-tile"><span>SNELHEID:</span><b id="mSpd">0 km/h</b></div>
+          <div class="m-tile"><span>BUITEN:</span><b id="mTmp">--°C</b></div>
+        </div>
+        <div class="m-badges">
+          <div id="mBdgOlie" class="m-badge">OLIEDRUK: OK</div>
+          <div id="mBdgAbs" class="m-badge">ABS SYSTEEM: OK</div>
+          <div id="mBdgShift" class="m-badge">SHIFT/WARN LED: OK</div>
+        </div>
+      </div>
+      <div class="m-box" style="flex:1">
+        <h3>Onderhoudslogboek &amp; Notities</h3>
+        <div class="m-log-in">
+          <input id="logTekst" type="text" placeholder="Bijv. Olie ververst 20W50 + filter...">
+          <button class="m-add-btn" onclick="voegLogToe()">+ OPSLAAN</button>
+        </div>
+        <div id="logList" class="m-log-list"></div>
+      </div>
+    </div>
+    <div class="m-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0">Onderhoudsintervallen</h3>
+        <span id="mStatusSub" style="font-size:.66rem;color:#64748b;font-weight:700">ALLES OP SCHEMA</span>
+      </div>
+      <div id="maintList"></div>
+    </div>
+  </div>
+</div>
 <script>
 const $ = id => document.getElementById(id);
+const PI_BASE = (location.port === "5000") ? "" : "http://10.42.0.1:5000";
 
 function tekenBoog(id, cx, cy, rIn, rOut, sDeg, eDeg, n, isFuel) {
   const c = $(id), rL = rIn - 4;
   const sR = sDeg * Math.PI / 180, eR = eDeg * Math.PI / 180, sw = eDeg > sDeg ? 1 : 0;
-  let h = `<path d="M ${(cx+rL*Math.cos(sR)).toFixed(1)},${(cy+rL*Math.sin(sR)).toFixed(1)} A ${rL},${rL} 0 0,${sw} ${(cx+rL*Math.cos(eR)).toFixed(1)},${(cy+rL*Math.sin(eR)).toFixed(1)}" fill="none" stroke="#9ca3af" stroke-width="1.5"/>`;
+  let h = `<path d="M ${(cx+rL*Math.cos(sR)).toFixed(1)},${(cy+rL*Math.sin(sR)).toFixed(1)} A ${rL},${rL} 0 0,${sw} ${(cx+rL*Math.cos(eR)).toFixed(1)},${(cy+rL*Math.sin(eR)).toFixed(1)}" fill="none" stroke="#b8a398" stroke-width="1.5"/>`;
   const st = (eDeg - sDeg) / n, gap = st * 0.22;
   for (let i = 0; i < n; i++) {
     const a1 = (sDeg + i * st + gap / 2) * Math.PI / 180, a2 = (sDeg + (i + 1) * st - gap / 2) * Math.PI / 180;
@@ -176,7 +256,7 @@ tekenBoog('gearArcContainer', 400, 188, 183, 202, 25, -25, 5, false);
     const x2 = 400 + 150 * Math.cos(rad), y2 = 188 + 150 * Math.sin(rad);
     const xt = 400 + 109 * Math.cos(rad), yt = 188 + 109 * Math.sin(rad) + 7;
     h += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isRed?'#ef4444':'#ffffff'}" stroke-width="3.2"/>`;
-    h += `<text x="${xt.toFixed(1)}" y="${yt.toFixed(1)}" text-anchor="middle" fill="${isRed?'#ef4444':'#ffffff'}" font-size="21" font-weight="800" font-style="italic">${v/1000}</text>`;
+    h += `<text x="${xt.toFixed(1)}" y="${yt.toFixed(1)}" text-anchor="middle" fill="${isRed?'#ef4444':'#ffc400'}" font-size="21" font-weight="800" font-style="italic">${v/1000}</text>`;
   }
   $('ticksRpm').innerHTML = h;
 })();
@@ -202,6 +282,16 @@ function updateTellerUI() { $('trp').textContent = tripKm.toFixed(1); $('odo').t
 updateTellerUI();
 
 function resetTrip() { tripKm = 0.0; localStorage.setItem('bmw_trip_km', '0.0'); updateTellerUI(); }
+function stelOdoIn() {
+  const nieuw = prompt("Voer nieuwe ODO-kilometerstand in:", Math.round(odoKm));
+  if (nieuw !== null && !isNaN(parseFloat(nieuw)) && parseFloat(nieuw) >= 0) {
+    odoKm = parseFloat(nieuw);
+    localStorage.setItem('bmw_odo_km', odoKm.toFixed(3));
+    updateTellerUI();
+    syncOnderhoudNaarPi();
+    if ($('maintModal').classList.contains('open')) renderOnderhoud();
+  }
+}
 
 function setSnelheidUI(kmh, subLabel = 'km/h') {
   const spd = Math.max(0, Math.min(220, kmh));
@@ -232,18 +322,19 @@ if ('geolocation' in navigator) {
       }
       vorigePos = { lat: latitude, lon: longitude };
     },
-    () => { $('spdSub').textContent = 'geen GPS'; },
+    () => {},
     { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
   );
-} else { $('spdSub').textContent = 'geen GPS'; }
-
+}
 async function houdSchermWakker() { try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {} }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') houdSchermWakker(); });
 houdSchermWakker();
 
-let cur = {}, hudTimer = null;
+let cur = { toeren: 0, versnelling: 'N', olie_temp: 85, accu: 13.8, benzine_pct: 75, knipper_l: false, knipper_r: false, olie_alarm: false, abs_alarm: false, grootlicht: false, modus: 'autonoom' };
+let piOnline = false, hudTimer = null;
+
 function toggleHud(e) {
-  if (e.target.closest('.hud-overlay')) return;
+  if (e.target.closest('.hud-overlay') || e.target.closest('.maint-modal')) return;
   const hud = $('hudOverlay'); hud.classList.toggle('visible'); clearTimeout(hudTimer);
   if (hud.classList.contains('visible')) hudTimer = setTimeout(() => { if (!$('tP').classList.contains('open')) hud.classList.remove('visible'); }, 6000);
 }
@@ -251,35 +342,172 @@ document.querySelector('.stage').addEventListener('click', toggleHud);
 
 function tTest() { $('tP').classList.toggle('open'); $('bT').classList.toggle('active'); }
 function tFull() { !document.fullscreenElement ? document.documentElement.requestFullscreen().catch(()=>{}) : document.exitFullscreen().catch(()=>{}); }
+
+const fuelSegs = document.querySelectorAll('#fuelArcContainer .seg-arc'), gearSegs = document.querySelectorAll('#gearArcContainer .seg-arc');
+function renderData(d) {
+  cur = Object.assign(cur, d);
+  $('mod').textContent = piOnline ? ('● PI ' + (cur.modus || 'GPIO').toUpperCase()) : '● AUTONOOM';
+  const rpm = Math.max(0, Math.min(9000, cur.toeren || 0));
+  $('needleRpm').setAttribute('transform', `rotate(${-135 + (rpm/9000)*270})`);
+  $('oli').textContent = Math.round(cur.olie_temp || 85) + '°C';
+  $('acc').textContent = (+(cur.accu || 13.8)).toFixed(1) + 'V';
+  $('gear').textContent = cur.versnelling || 'N';
+  $('gear').setAttribute('fill', cur.versnelling === 'N' ? '#22c55e' : '#ffffff');
+  const actF = Math.round(((cur.benzine_pct ?? 75) / 100) * 10);
+  fuelSegs.forEach((s, i) => s.classList.toggle('on', i < actF));
+  const gNum = parseInt(cur.versnelling) || 0;
+  gearSegs.forEach((s, i) => s.classList.toggle('on', i < gNum));
+  $('iKL').classList.toggle('on', !!cur.knipper_l);
+  $('iKR').classList.toggle('on', !!cur.knipper_r);
+  $('iO').classList.toggle('on', !!cur.olie_alarm);
+  $('iA').classList.toggle('on', !!cur.abs_alarm);
+  $('iL').classList.toggle('on', !!cur.grootlicht);
+  if ($('maintModal').classList.contains('open')) renderOnderhoud();
+}
+renderData(cur);
+
 let _tT = 0, _tP = {};
 function sT(p) {
-  if (!p.modus && cur.modus === 'auto') p.modus = 'lab'; Object.assign(_tP, p);
-  if (Date.now() - _tT > 65) { _tT = Date.now(); const d = _tP; _tP = {}; fetch('/test_update', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(d)}).catch(()=>{}); }
+  if (!piOnline) { renderData(Object.assign({}, p, { modus: 'autonoom' })); return; }
+  if (!p.modus && cur.modus === 'auto') p.modus = 'lab';
+  Object.assign(_tP, p);
+  if (Date.now() - _tT > 65) {
+    _tT = Date.now(); const d = _tP; _tP = {};
+    fetch(PI_BASE + '/test_update', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(d)}).catch(()=>{});
+  }
 }
 function tF(k) { sT({[k]: !cur[k]}); }
 
-const fuelSegs = document.querySelectorAll('#fuelArcContainer .seg-arc'), gearSegs = document.querySelectorAll('#gearArcContainer .seg-arc');
 function vStream() {
-  const es = new EventSource('/stream');
-  es.onopen = () => { $('mod').style.background = ''; };
-  es.onerror = () => { $('mod').textContent = '[PI OFFLINE]'; $('mod').style.background = '#ff1744'; es.close(); setTimeout(vStream, 2000); };
-  es.onmessage = e => {
-    const d = JSON.parse(e.data); cur = d;
-    $('mod').textContent = '[' + d.modus.toUpperCase() + ']';
-    const rpm = Math.max(0, Math.min(9000, d.toeren));
-    $('needleRpm').setAttribute('transform', `rotate(${-135 + (rpm/9000)*270})`);
-    $('oli').textContent = Math.round(d.olie_temp) + '°C'; $('acc').textContent = (+d.accu).toFixed(1) + 'V';
-    $('gear').textContent = d.versnelling; $('gear').setAttribute('fill', d.versnelling === 'N' ? '#22c55e' : '#ffffff');
-    const actF = Math.round((d.benzine_pct / 100) * 10); fuelSegs.forEach((s, i) => s.classList.toggle('on', i < actF));
-    const gNum = parseInt(d.versnelling) || 0; gearSegs.forEach((s, i) => s.classList.toggle('on', i < gNum));
-    $('iKL').classList.toggle('on', !!d.knipper_l); $('iKR').classList.toggle('on', !!d.knipper_r);
-    $('iO').classList.toggle('on', !!d.olie_alarm); $('iA').classList.toggle('on', !!d.abs_alarm); $('iL').classList.toggle('on', !!d.grootlicht);
+  const es = new EventSource(PI_BASE + '/stream');
+  es.onopen = () => {
+    const wasOffline = !piOnline;
+    piOnline = true;
+    $('mod').style.background = '#15803d';
+    $('mod').style.color = '#fff';
+    if (wasOffline) syncOnderhoudNaarPi();
   };
+  es.onerror = () => {
+    piOnline = false;
+    $('mod').textContent = '● AUTONOOM';
+    $('mod').style.background = '#c60b1e';
+    $('mod').style.color = '#ffc400';
+    es.close();
+    setTimeout(vStream, 3000);
+  };
+  es.onmessage = e => { piOnline = true; renderData(JSON.parse(e.data)); };
 }
 vStream();
+const STANDAARD_ITEMS = [
+  { id: 'olie', naam: 'Motorolie + Filter', interval: 10000, laatst: 65000, updated: 0 },
+  { id: 'kleppen', naam: 'Klepspeling & Synchroon', interval: 10000, laatst: 65000, updated: 0 },
+  { id: 'cardan', naam: 'Bak- & Cardanolie', interval: 20000, laatst: 50000, updated: 0 },
+  { id: 'banden', naam: 'Banden & Remblokken check', interval: 5000, laatst: 63220, updated: 0 }
+];
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+function laadOnderhoud() { try { return JSON.parse(localStorage.getItem('bmw_maint_items')) || STANDAARD_ITEMS; } catch (e) { return STANDAARD_ITEMS; } }
+function slaOnderhoudOp(items) { localStorage.setItem('bmw_maint_items', JSON.stringify(items)); }
+function laadLogs() { try { return JSON.parse(localStorage.getItem('bmw_maint_logs')) || []; } catch (e) { return []; } }
+function slaLogsOp(logs) { localStorage.setItem('bmw_maint_logs', JSON.stringify(logs)); }
 
+function syncOnderhoudNaarPi() {
+  if (!piOnline) { $('mSync').textContent = 'LOKAAL OPGESLAGEN'; return; }
+  const payload = { odo_km: odoKm, items: laadOnderhoud(), logs: laadLogs() };
+  fetch(PI_BASE + '/onderhoud_sync', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(r => r.json())
+  .then(res => {
+    if (typeof res.odo_km === 'number' && res.odo_km > odoKm) {
+      odoKm = res.odo_km;
+      localStorage.setItem('bmw_odo_km', odoKm.toFixed(3));
+      updateTellerUI();
+    }
+    if (Array.isArray(res.items) && res.items.length) slaOnderhoudOp(res.items);
+    if (Array.isArray(res.logs)) slaLogsOp(res.logs);
+    $('mSync').textContent = '✓ PI & ANDROID SYNC';
+    if ($('maintModal').classList.contains('open')) renderOnderhoud();
+  })
+  .catch(() => { $('mSync').textContent = 'LOKAAL (PI OFFLINE)'; });
+}
+
+function openOnderhoud() { $('maintModal').classList.add('open'); renderOnderhoud(); syncOnderhoudNaarPi(); }
+function sluitOnderhoud() { $('maintModal').classList.remove('open'); }
+
+function resetInterval(id) {
+  const items = laadOnderhoud();
+  const it = items.find(x => x.id === id);
+  if (!it || !confirm(`"${it.naam}" markeren als uitgevoerd bij ${Math.round(odoKm)} km?`)) return;
+  it.laatst = Math.round(odoKm);
+  it.updated = Date.now();
+  slaOnderhoudOp(items);
+
+  const logs = laadLogs();
+  logs.unshift({ id: Date.now(), datum: new Date().toLocaleDateString('nl-NL'), km: Math.round(odoKm), tekst: `✓ ${it.naam} uitgevoerd` });
+  slaLogsOp(logs);
+  renderOnderhoud();
+  syncOnderhoudNaarPi();
+}
+
+function voegLogToe() {
+  const inp = $('logTekst'), tekst = (inp.value || '').trim();
+  if (!tekst) return;
+  const logs = laadLogs();
+  logs.unshift({ id: Date.now(), datum: new Date().toLocaleDateString('nl-NL'), km: Math.round(odoKm), tekst });
+  slaLogsOp(logs);
+  inp.value = '';
+  renderOnderhoud();
+  syncOnderhoudNaarPi();
+}
+
+function verwijderLog(id) {
+  if (!confirm('Deze logboeknotitie verwijderen?')) return;
+  slaLogsOp(laadLogs().filter(l => l.id !== id));
+  renderOnderhoud();
+  syncOnderhoudNaarPi();
+}
+
+function renderOnderhoud() {
+  $('mOdo').textContent = Math.round(odoKm);
+  $('mMod').textContent = piOnline ? ('[PI ' + (cur.modus || 'GPIO').toUpperCase() + ']') : '[AUTONOOM]';
+  $('mOlie').textContent = Math.round(cur.olie_temp || 85) + '°C';
+  $('mAccu').textContent = (+(cur.accu || 13.8)).toFixed(1) + 'V';
+  $('mTank').textContent = Math.round(cur.benzine_pct || 75) + '%';
+  $('mRpm').textContent = Math.round(cur.toeren || 0) + ' rpm';
+  $('mSpd').textContent = ($('spd') ? $('spd').textContent : '0') + ' km/h';
+  $('mTmp').textContent = $('tmp') ? $('tmp').textContent : '--°C';
+
+  $('mBdgOlie').textContent = cur.olie_alarm ? 'OLIEDRUK: ALARM!' : 'OLIEDRUK: OK';
+  $('mBdgOlie').className = 'm-badge' + (cur.olie_alarm ? ' err' : '');
+  $('mBdgAbs').textContent = cur.abs_alarm ? 'ABS SYSTEEM: STORING' : 'ABS SYSTEEM: OK';
+  $('mBdgAbs').className = 'm-badge' + (cur.abs_alarm ? ' err' : '');
+  const warnActief = (cur.toeren >= 7500 || cur.olie_alarm);
+  $('mBdgShift').textContent = warnActief ? 'SHIFT/WARN LED: ACTIEF' : 'SHIFT/WARN LED: OK';
+  $('mBdgShift').className = 'm-badge' + (warnActief ? ' err' : '');
+
+  const items = laadOnderhoud();
+  let aandachtNodig = false;
+  $('maintList').innerHTML = items.map(it => {
+    const gereden = Math.max(0, Math.round(odoKm) - it.laatst);
+    const resterend = it.interval - gereden;
+    const pct = Math.min(100, Math.round((gereden / it.interval) * 100));
+    let kleur = '';
+    if (resterend <= 0) { kleur = 'red'; aandachtNodig = true; }
+    else if (pct >= 80) { kleur = 'amber'; aandachtNodig = true; }
+    const restTekst = resterend >= 0 ? `Nog ${resterend} km` : `${Math.abs(resterend)} km over tijd!`;
+    return `<div class="m-item"><div class="m-row-top"><span>${it.naam}</span><button class="m-check-btn" onclick="resetInterval('${it.id}')">✓ UITGEVOERD</button></div><div class="m-bar"><div class="m-fill ${kleur}" style="width:${pct}%"></div></div><div class="m-row-bot"><span>Laatst: ${it.laatst} km (om de ${it.interval} km)</span><span style="color:${resterend<=0?'#f87171':(pct>=80?'#fbbf24':'#34d399')}">${restTekst}</span></div></div>`;
+  }).join('');
+  $('mStatusSub').textContent = aandachtNodig ? 'ACTIE VEREIST' : 'ALLES OP SCHEMA';
+  $('mStatusSub').style.color = aandachtNodig ? '#fbbf24' : '#34d399';
+
+  const logs = laadLogs();
+  $('logList').innerHTML = logs.length ? logs.map(l => `<div class="m-log-item"><div><b>${l.datum}</b> (${l.km} km) — ${l.tekst}</div><button class="m-del-btn" onclick="verwijderLog(${l.id})">✕</button></div>`).join('') : 'Nog geen notities opgeslagen.';
+}
+
+setInterval(() => { if (piOnline) syncOnderhoudNaarPi(); }, 30000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
