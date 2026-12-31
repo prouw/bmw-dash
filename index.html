@@ -230,7 +230,11 @@ html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 1
 </div>
 <script>
 const $ = id => document.getElementById(id);
-const PI_BASE = (location.port === "5000") ? "" : "http://10.42.0.1:5000";
+const PI_CANDIDATES = (location.port === "5000")
+  ? [""]
+  : ["http://bmw.local:5000", "http://10.42.0.1:5000"];
+let piIdx = 0;
+let PI_BASE = PI_CANDIDATES[0];
 
 function tekenBoog(id, cx, cy, rIn, rOut, sDeg, eDeg, n, isFuel) {
   const c = $(id), rL = rIn - 4;
