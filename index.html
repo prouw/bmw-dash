@@ -230,11 +230,13 @@ html, body { background: var(--bg); color: var(--text); height: 100dvh; width: 1
 </div>
 <script>
 const $ = id => document.getElementById(id);
-const PI_CANDIDATES = (location.port === "5000")
+const escapeHtml = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+const PI_KANDIDATEN = (location.port === "5000")
   ? [""]
-  : ["http://bmw.local:5000", "http://192.168.1.87:5000", "http://10.42.0.1:5000"];
-let piIdx = 0;
-let PI_BASE = PI_CANDIDATES[0];
+  : ["http://10.42.0.1:5000", "http://192.168.1.87:5000", "http://bmw.local:5000"];
+let kIdx = 0;
+let PI_BASE = PI_KANDIDATEN[0];
 
 function tekenBoog(id, cx, cy, rIn, rOut, sDeg, eDeg, n, isFuel) {
   const c = $(id), rL = rIn - 4;
@@ -277,8 +279,7 @@ if (opgeslagenTmp && (Date.now() - opgeslagenTmp.tijd < 7200000)) {
 function haalWeer(la = 51.4167, lo = 4.1833) {
   if (Date.now() - lW < 600000) return;
   lW = Date.now();
-  const d = String.fromCharCode(46);
-  fetch(`https://api${d}open-meteo${d}com/v1/forecast?latitude=${la}&longitude=${lo}&current_weather=true`)
+  fetch(`https://open-meteo.com{la}&longitude=${lo}&current_weather=true`)
     .then(r => r.json())
     .then(j => {
       if (j.current_weather) {
@@ -294,7 +295,7 @@ setInterval(() => haalWeer(), 600000);
 
 let odoKm = parseFloat(localStorage.getItem('bmw_odo_km')) || 68420.0;
 let tripKm = parseFloat(localStorage.getItem('bmw_trip_km')) || 0.0;
-let vorigePos = null;
+let vorigePos = null, gpsTimeout = null;
 
 function updateTellerUI() { $('trp').textContent = tripKm.toFixed(1); $('odo').textContent = Math.round(odoKm); }
 updateTellerUI();
@@ -329,9 +330,11 @@ if ('geolocation' in navigator) {
       haalWeer(latitude, longitude);
       let kmh = (speed !== null && !isNaN(speed)) ? (speed < 0.7 ? 0 : speed * 3.6) : 0;
       setSnelheidUI(kmh, 'km/h');
+      clearTimeout(gpsTimeout);
+      gpsTimeout = setTimeout(() => setSnelheidUI(0, 'GPS signaal zwak'), 3500);
       if (vorigePos && accuracy < 35 && kmh >= 3) {
         const delta = berekenAfstandKm(vorigePos.lat, vorigePos.lon, latitude, longitude);
-        if (delta > 0.002 && delta < 0.5) {
+        if (delta > 0.002 && delta < 5.0) {
           tripKm += delta; odoKm += delta;
           localStorage.setItem('bmw_trip_km', tripKm.toFixed(3));
           localStorage.setItem('bmw_odo_km', odoKm.toFixed(3));
@@ -383,7 +386,6 @@ function renderData(d) {
   if ($('maintModal').classList.contains('open')) renderOnderhoud();
 }
 renderData(cur);
-
 let _tT = 0, _tP = {};
 function sT(p) {
   if (!piOnline) { renderData(Object.assign({}, p, { modus: 'autonoom' })); return; }
@@ -395,22 +397,18 @@ function sT(p) {
   }
 }
 function tF(k) { sT({[k]: !cur[k]}); }
-let actiefEs = null;
-const KANDIDATEN = (location.port === "5000")
-  ? [""]
-  : ["http://10.42.0.1:5000", "http://192.168.1.87:5000"];
-let kIdx = 0;
 
+let actiefEs = null;
 function verbindMetPi() {
   if (actiefEs) { actiefEs.close(); actiefEs = null; }
-  PI_BASE = KANDIDATEN[kIdx];
+  PI_BASE = PI_KANDIDATEN[kIdx];
   const es = new EventSource(PI_BASE + '/stream');
   actiefEs = es;
 
   const timer = setTimeout(() => {
     if (!piOnline) {
       es.close();
-      kIdx = (kIdx + 1) % KANDIDATEN.length;
+      kIdx = (kIdx + 1) % PI_KANDIDATEN.length;
       verbindMetPi();
     }
   }, 2000);
@@ -431,7 +429,7 @@ function verbindMetPi() {
     $('mod').style.background = '#c60b1e';
     $('mod').style.color = '#ffc400';
     es.close();
-    kIdx = (kIdx + 1) % KANDIDATEN.length;
+    kIdx = (kIdx + 1) % PI_KANDIDATEN.length;
     setTimeout(verbindMetPi, 1000);
   };
 
@@ -440,7 +438,6 @@ function verbindMetPi() {
     renderData(JSON.parse(e.data));
   };
 }
-
 verbindMetPi();
 
 const STANDAARD_ITEMS = [
@@ -542,13 +539,15 @@ function renderOnderhoud() {
     if (resterend <= 0) { kleur = 'red'; aandachtNodig = true; }
     else if (pct >= 80) { kleur = 'amber'; aandachtNodig = true; }
     const restTekst = resterend >= 0 ? `Nog ${resterend} km` : `${Math.abs(resterend)} km over tijd!`;
-    return `<div class="m-item"><div class="m-row-top"><span>${it.naam}</span><button class="m-check-btn" onclick="resetInterval('${it.id}')">✓ UITGEVOERD</button></div><div class="m-bar"><div class="m-fill ${kleur}" style="width:${pct}%"></div></div><div class="m-row-bot"><span>Laatst: ${it.laatst} km (om de ${it.interval} km)</span><span style="color:${resterend<=0?'#f87171':(pct>=80?'#fbbf24':'#34d399')}">${restTekst}</span></div></div>`;
+    return `<div class="m-item"><div class="m-row-top"><span>${escapeHtml(it.naam)}</span><button class="m-check-btn" onclick="resetInterval('${it.id}')">✓ UITGEVOERD</button></div><div class="m-bar"><div class="m-fill ${kleur}" style="width:${pct}%"></div></div><div class="m-row-bot"><span>Laatst: ${it.laatst} km (om de ${it.interval} km)</span><span style="color:${resterend<=0?'#f87171':(pct>=80?'#fbbf24':'#34d399')}">${restTekst}</span></div></div>`;
   }).join('');
   $('mStatusSub').textContent = aandachtNodig ? 'ACTIE VEREIST' : 'ALLES OP SCHEMA';
   $('mStatusSub').style.color = aandachtNodig ? '#fbbf24' : '#34d399';
 
   const logs = laadLogs();
-  $('logList').innerHTML = logs.length ? logs.map(l => `<div class="m-log-item"><div><b>${l.datum}</b> (${l.km} km) — ${l.tekst}</div><button class="m-del-btn" onclick="verwijderLog(${l.id})">✕</button></div>`).join('') : 'Nog geen notities opgeslagen.';
+  $('logList').innerHTML = logs.length
+    ? logs.map(l => `<div class="m-log-item"><div><b>${escapeHtml(l.datum)}</b> (${l.km} km) — ${escapeHtml(l.tekst)}</div><button class="m-del-btn" onclick="verwijderLog(${l.id})">✕</button></div>`).join('')
+    : 'Nog geen notities opgeslagen.';
 }
 
 setInterval(() => { if (piOnline) syncOnderhoudNaarPi(); }, 30000);
