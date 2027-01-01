@@ -395,54 +395,53 @@ function sT(p) {
   }
 }
 function tF(k) { sT({[k]: !cur[k]}); }
-async function zoekPiEnStart() {
-  if (location.port === "5000") {
-    PI_BASE = "";
-    startStream();
-    return;
-  }
-  const kandidaten = ["http://10.42.0.1:5000", "http://192.168.1.87:5000"];
-  for (const url of kandidaten) {
-    try {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 1500);
-      const r = await fetch(url + "/onderhoud_sync", { signal: ctrl.signal });
-      clearTimeout(t);
-      if (r.ok) {
-        PI_BASE = url;
-        startStream();
-        return;
-      }
-    } catch (e) {}
-  }
-  piOnline = false;
-  $('mod').textContent = '● AUTONOOM';
-  $('mod').style.background = '#c60b1e';
-  $('mod').style.color = '#ffc400';
-  setTimeout(zoekPiEnStart, 3000);
-}
+let actiefEs = null;
+const KANDIDATEN = (location.port === "5000")
+  ? [""]
+  : ["http://10.42.0.1:5000", "http://192.168.1.87:5000"];
+let kIdx = 0;
 
-function startStream() {
+function verbindMetPi() {
+  if (actiefEs) { actiefEs.close(); actiefEs = null; }
+  PI_BASE = KANDIDATEN[kIdx];
   const es = new EventSource(PI_BASE + '/stream');
+  actiefEs = es;
+
+  const timer = setTimeout(() => {
+    if (!piOnline) {
+      es.close();
+      kIdx = (kIdx + 1) % KANDIDATEN.length;
+      verbindMetPi();
+    }
+  }, 2000);
+
   es.onopen = () => {
+    clearTimeout(timer);
     const wasOffline = !piOnline;
     piOnline = true;
     $('mod').style.background = '#15803d';
     $('mod').style.color = '#fff';
     if (wasOffline) syncOnderhoudNaarPi();
   };
+
   es.onerror = () => {
+    clearTimeout(timer);
     piOnline = false;
     $('mod').textContent = '● AUTONOOM';
     $('mod').style.background = '#c60b1e';
     $('mod').style.color = '#ffc400';
     es.close();
-    setTimeout(zoekPiEnStart, 2000);
+    kIdx = (kIdx + 1) % KANDIDATEN.length;
+    setTimeout(verbindMetPi, 1000);
   };
-  es.onmessage = e => { piOnline = true; renderData(JSON.parse(e.data)); };
+
+  es.onmessage = e => {
+    piOnline = true;
+    renderData(JSON.parse(e.data));
+  };
 }
 
-zoekPiEnStart();
+verbindMetPi();
 
 const STANDAARD_ITEMS = [
   { id: 'olie', naam: 'Motorolie + Filter', interval: 10000, laatst: 65000, updated: 0 },
