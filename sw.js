@@ -1,4 +1,4 @@
-const CACHE = 'bmw-dash-v1';
+const CACHE = 'bmw-r1100rs-v3';
 const ASSETS = ['/', '/klassiek', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', e => {
