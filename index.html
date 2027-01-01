@@ -395,9 +395,34 @@ function sT(p) {
   }
 }
 function tF(k) { sT({[k]: !cur[k]}); }
+async function zoekPiEnStart() {
+  if (location.port === "5000") {
+    PI_BASE = "";
+    startStream();
+    return;
+  }
+  const kandidaten = ["http://10.42.0.1:5000", "http://192.168.1.87:5000"];
+  for (const url of kandidaten) {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 1500);
+      const r = await fetch(url + "/onderhoud_sync", { signal: ctrl.signal });
+      clearTimeout(t);
+      if (r.ok) {
+        PI_BASE = url;
+        startStream();
+        return;
+      }
+    } catch (e) {}
+  }
+  piOnline = false;
+  $('mod').textContent = '● AUTONOOM';
+  $('mod').style.background = '#c60b1e';
+  $('mod').style.color = '#ffc400';
+  setTimeout(zoekPiEnStart, 3000);
+}
 
-function vStream() {
-  PI_BASE = PI_CANDIDATES[piIdx];
+function startStream() {
   const es = new EventSource(PI_BASE + '/stream');
   es.onopen = () => {
     const wasOffline = !piOnline;
@@ -412,12 +437,13 @@ function vStream() {
     $('mod').style.background = '#c60b1e';
     $('mod').style.color = '#ffc400';
     es.close();
-    piIdx = (piIdx + 1) % PI_CANDIDATES.length;
-    setTimeout(vStream, 2000);
+    setTimeout(zoekPiEnStart, 2000);
   };
   es.onmessage = e => { piOnline = true; renderData(JSON.parse(e.data)); };
 }
-vStream();
+
+zoekPiEnStart();
+
 const STANDAARD_ITEMS = [
   { id: 'olie', naam: 'Motorolie + Filter', interval: 10000, laatst: 65000, updated: 0 },
   { id: 'kleppen', naam: 'Klepspeling & Synchroon', interval: 10000, laatst: 65000, updated: 0 },
